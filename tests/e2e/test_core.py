@@ -12,7 +12,7 @@ def test_health_endpoint_returns_ok():
     assert payload["checks"]["app"]["status"] == "ok"
     assert payload["checks"]["database"]["status"] == "skipped"
     assert payload["checks"]["storage"]["status"] == "ok"
-    assert any(key.startswith("service.") for key in payload["checks"])
+    assert set(payload["checks"]) >= {"app", "database", "storage", "arq"}
 
 
 def test_health_live_endpoint_returns_ok():
