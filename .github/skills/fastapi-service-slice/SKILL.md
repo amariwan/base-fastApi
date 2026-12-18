@@ -34,7 +34,7 @@ Use this skill when a change belongs inside a service package under app/services
 - Use just test-unit for co-located unit tests
 - Use just test-integration for cross-layer flows
 - Use just lint or just fix when formatting or lint errors appear
-- Use just mypy for typing-sensitive changes
+- Use just pyright for typing-sensitive changes
 
 ## References
 - Service architecture: app/services/README.md

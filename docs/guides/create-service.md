@@ -319,4 +319,4 @@ Then check `/api/docs` and `/health`: the readiness payload includes a `service.
 - [ ] API maps HTTP to application inputs and application errors to HTTP.
 - [ ] `integration.py` registers routers and lifecycle hooks.
 - [ ] Tests cover invariants, use cases, and the HTTP contract where relevant.
-- [ ] `just lint`, `just mypy`, and relevant tests pass.
+- [ ] `just lint`, `just pyright`, and relevant tests pass.

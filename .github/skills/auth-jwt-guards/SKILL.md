@@ -34,7 +34,7 @@ Use this skill when a request touches authentication, authorization, or resource
 ## Validation
 - Prefer app/core/core_auth/core_auth_test.py for targeted checks
 - Use just test-unit for local auth changes
-- Use just mypy when changing claims models or dependency signatures
+- Use just pyright when changing claims models or dependency signatures
 
 ## References
 - app/core/core_auth/README.md

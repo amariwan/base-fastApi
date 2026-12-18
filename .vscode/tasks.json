@@ -85,22 +85,7 @@
       "problemMatcher": []
     },
     {
-      "label": "mypy: type-check",
-      "type": "shell",
-      "command": "just mypy",
-      "group": "build",
-      "presentation": { "reveal": "always", "panel": "shared" },
-      "problemMatcher": {
-        "owner": "mypy",
-        "fileLocation": ["relative", "${workspaceFolder}"],
-        "pattern": {
-          "regexp": "^(.+):(\\d+):\\s+(error|warning|note):\\s+(.+)$",
-          "file": 1, "line": 2, "severity": 3, "message": 4
-        }
-      }
-    },
-    {
-      "label": "check: lint + mypy + pyright + tests",
+      "label": "check: lint + pyright + tests",
       "type": "shell",
       "command": "just check",
       "group": "build",

@@ -11,4 +11,4 @@ You will guide the user through implementing a feature.
 2. Ask about DB, storage, jobs, external APIs, and auth requirements.
 3. Identify the minimal files to change (api, application, domain, infrastructure, tests).
 4. Propose a step-by-step plan with validation commands.
-5. After implementation, recommend `just test-unit`, `just lint`, `just mypy`.
+5. After implementation, recommend `just test-unit`, `just lint`, `just pyright`.

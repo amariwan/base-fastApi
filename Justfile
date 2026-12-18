@@ -66,7 +66,7 @@ prod:
     {{GUNICORN_PROD}}
 
 clean:
-    rm -rf .venv .tox .cache .pytest_cache .ruff_cache .mypy_cache \
+    rm -rf .venv .tox .cache .pytest_cache .ruff_cache \
            .coverage coverage.xml dist build *.egg-info pip-wheel-metadata \
            wheelhouse htmlcov node_modules tmp logs __pypackages__
     find . -type d -name "__pycache__" -exec rm -rf {} +
@@ -115,16 +115,10 @@ fix:
     uvx ruff check --fix .
     just fmt
 
-mypy *args="":
-    {{UV}} mypy src {{args}}
-
-mypy-report:
-    {{UV}} mypy src --txt-report mypy-report
-
 pyright:
     uv run --with pyright pyright src tests
 
-check: lint mypy pyright test-all
+check: lint pyright test-all
 fix-all: fix fmt
 
 update:

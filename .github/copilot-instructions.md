@@ -8,7 +8,7 @@ Scope & package layout
 
 Coding & quality
 
-- Use the `Justfile` tasks for validation and formatting: `just fix`, `just lint`, `just mypy`, `just test-unit`.
+- Use the `Justfile` tasks for validation and formatting: `just fix`, `just lint`, `just pyright`, `just test-unit`.
 - Prefer minimal, localized edits. Run the narrowest validation first (unit tests or targeted lint checks) before running broader checks.
 - Apply Ruff auto-fixes only when they address the reported issue. Keep diffs small and reviewable.
 

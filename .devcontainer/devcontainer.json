@@ -24,7 +24,6 @@
 				"ms-python.vscode-pylance",
 				"ms-python.debugpy",
 				"charliermarsh.ruff",
-				"ms-python.mypy-type-checker",
 				"eamodio.gitlens",
 				"ms-azuretools.vscode-docker",
 				"tamasfe.even-better-toml",

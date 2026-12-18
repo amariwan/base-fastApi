@@ -4,7 +4,7 @@
 - Python 3.12+ FastAPI backend
 - SQLAlchemy (async) + Alembic migrations
 - PostgreSQL (optional, DB_ENABLED), Redis (cache/channels)
-- uv, just, pytest, ruff, mypy, pyright
+- uv, just, pytest, ruff, pyright
 
 ## Key directories
 - `src/app/core/` — platform (auth, db, cache, storage, channels, email, logging)

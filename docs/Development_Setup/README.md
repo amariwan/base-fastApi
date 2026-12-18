@@ -70,7 +70,6 @@ just test-unit
 just test-integration
 just test-e2e
 just lint
-just mypy
 just pyright
 just test-cov
 just check

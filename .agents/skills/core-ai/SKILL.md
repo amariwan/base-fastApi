@@ -33,4 +33,4 @@ Use this skill when working on `src/app/core/core_ai/`.
 
 - `uv run pytest -q src/app/core/core_ai/tests`
 - `uv run ruff check src/app/core/core_ai`
-- `uv run mypy src/app/core/core_ai`
+- `uv run --with pyright pyright src/app/core/core_ai`

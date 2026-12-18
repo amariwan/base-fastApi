@@ -41,7 +41,7 @@ jobs:
         run: |
           uv run ruff check .
           uv run ruff format --check .
-          just mypy-report
+          just pyright
 
   security:
     name: Security

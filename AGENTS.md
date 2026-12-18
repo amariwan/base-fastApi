@@ -6,7 +6,7 @@
 
 ## 1. Project and Instructions
 
-Python 3.12+ FastAPI backend using Pydantic, SQLAlchemy/AsyncSession, Alembic, `uv`, `just`, pytest, Ruff, Mypy, Pyright, Docker, and GitLab CI. Ruff targets Python 3.13; consult `pyproject.toml` for the installed/runtime version and effective settings.
+Python 3.12+ FastAPI backend using Pydantic, SQLAlchemy/AsyncSession, Alembic, `uv`, `just`, pytest, Ruff, Pyright, Docker, and GitLab CI. Ruff targets Python 3.13; consult `pyproject.toml` for the installed/runtime version and effective settings.
 
 - `src/app/core/`: technical platform (auth, DB, cache, extensions, logging, messages, middleware, storage, health).
 - `src/app/shared/`: stable shared contracts and utilities; not a dumping ground for business logic.
@@ -115,7 +115,7 @@ just test-unit               # Unit tests (no DB)
 just test-integration        # Integration tests
 just test-cov                # Coverage gate (documented: 75%)
 just lint                    # Ruff lint + format check
-just mypy                    # Mypy
+just pyright                  # Pyright type check
 just fix                     # Ruff auto-fix / format; review diff
 just check                   # Full repository checks
 just migrate "description"    # Create Alembic migration
@@ -125,8 +125,8 @@ just test -k "test_name"
 ```
 
 - Tests use pytest markers `unit`, `integration`, `e2e`; check `tests/conftest.py` and configured discovery. Documented tests default to `DB_ENABLED=false`, with temporary local storage.
-- Run the **smallest relevant tests first**, then appropriate unit/integration/E2E, Ruff, Mypy, Pyright, architecture tests, migrations, and startup/build checks by impact. For broad changes or full-CI claims, run `just check`.
-- Ruff: documented line length 120 and target Python 3.13. Mypy: documented strict mode for application code. Pyright: documented basic mode. **Actual configuration wins.**
+- Run the **smallest relevant tests first**, then appropriate unit/integration/E2E, Ruff, Pyright, architecture tests, migrations, and startup/build checks by impact. For broad changes or full-CI claims, run `just check`.
+- Ruff: documented line length 120 and target Python 3.13. Pyright: documented basic mode. **Actual configuration wins.**
 - Bug fixes SHOULD have regression tests; auth, tenant isolation, data integrity, or transaction bugs MUST have regression coverage or a stated blocker.
 - Do not weaken test assertions, disable security scans, modify quality configuration, or delete failing tests to manufacture a pass.
 - Distinguish **passed**, **failed**, **not run**, and **blocked** checks. Note pre-existing failures separately. A 75% coverage gate is not proof of correctness.

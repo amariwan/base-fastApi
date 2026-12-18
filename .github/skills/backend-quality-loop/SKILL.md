@@ -1,6 +1,6 @@
 ---
 name: backend-quality-loop
-description: 'Run the repo quality loop for this FastAPI backend. Use when fixing lint, format, mypy, pyright, pytest, or dependency drift after code changes.'
+description: 'Run the repo quality loop for this FastAPI backend. Use when fixing lint, format, pyright, pytest, or dependency drift after code changes.'
 argument-hint: 'Describe the failing command, file, or scope to validate'
 user-invocable: true
 ---
@@ -18,7 +18,7 @@ Use this skill for disciplined validation and cleanup in this repository.
 ## Primary Commands
 - just fix
 - just lint
-- just mypy
+- just pyright
 - just test-unit
 - just test-integration
 - just test-e2e
@@ -28,7 +28,7 @@ Use this skill for disciplined validation and cleanup in this repository.
 1. Start with the narrowest command that can falsify the current hypothesis.
 2. If a failure is local, repair that exact slice before widening scope.
 3. Use just fix when the issue is formatting or Ruff-driven cleanup.
-4. Use just mypy for type regressions in application or infrastructure code.
+4. Use just pyright for type regressions in application or infrastructure code.
 5. Use just check only after narrower checks pass or when preparing a broader handoff.
 6. Summarize what was validated and what remains unverified.
 
@@ -36,7 +36,7 @@ Use this skill for disciplined validation and cleanup in this repository.
 - The active package root is app, not src
 - FastAPI dev entrypoint is app/asgi.py
 - The main reusable validation path is encoded in the Justfile
-- CI expects lint, mypy, tests, and image build to stay aligned
+- CI expects lint, tests, and image build to stay aligned
 
 ## Output Expectations
 Return the exact command used, the result, and any remaining risk such as unrun integration or e2e coverage.

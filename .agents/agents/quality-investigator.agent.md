@@ -1,6 +1,6 @@
 ---
 name: Quality Investigator
-description: 'Diagnose failing lint, typing, or pytest checks in this FastAPI repo. Use when just fix, just lint, just mypy, pyright, or pytest fail and you need a focused root-cause analysis or repair plan.'
+description: 'Diagnose failing lint, typing, or pytest checks in this FastAPI repo. Use when just fix, just lint, just pyright, or pytest fail and you need a focused root-cause analysis or repair plan.'
 tools: [read, search, execute, edit]
 user-invocable: true
 owner: team/backend

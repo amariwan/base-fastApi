@@ -306,7 +306,7 @@ test execution needs no credentials or model server.
 ```bash
 uv run pytest -q src/app/core/core_ai/tests
 uv run ruff check src/app/core/core_ai
-uv run mypy src/app/core/core_ai
+uv run --with pyright pyright src/app/core/core_ai
 ```
 
 Live Ollama/cloud/MCP tests must be separately marked integration tests and must

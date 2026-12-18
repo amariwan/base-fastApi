@@ -277,10 +277,9 @@ just test-unit          # tests marked unit
 just test-integration   # tests marked integration
 just test-e2e           # tests marked e2e
 just lint               # Ruff lint + format check
-just mypy               # static typing
-just pyright            # independent type analysis
+just pyright            # static and independent type analysis
 just test-cov           # coverage report with a 75% gate
-just check              # lint + mypy + pyright + all test markers
+just check              # lint + pyright + all test markers
 ```
 
 Tests use pytest markers (`unit`, `integration`, `e2e`); discovery is configured in `pytest.ini` and marker assignment for `tests/` lives in `tests/conftest.py`. Co-located tests under `src/app/` are outside that default discovery and are run explicitly with `just test src/app`. External AI/model integrations stay opt-in, so normal test runs need neither credentials nor a model server.
