@@ -1,4 +1,4 @@
-from datetime import datetime, timedelta
+from datetime import UTC, datetime, timedelta
 
 import jwt
 
@@ -16,7 +16,7 @@ def generate_fake_jwt(
     roles: Iterable[str] | None = None,
     organization: Iterable[str] | None = None,
 ) -> str:
-    now = datetime.utcnow()
+    now = datetime.now(UTC)
     if roles is None:
         roles = [
             "GRPS_Portal_HMVM_TESTROLE",

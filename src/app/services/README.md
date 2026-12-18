@@ -936,7 +936,6 @@ Before running commands, inspect:
 ```text
 pyproject.toml
 pytest.ini
-pyrightconfig.json
 Justfile
 ```
 
@@ -993,7 +992,6 @@ src/app/services/README.md
 
 pyproject.toml
 pytest.ini
-pyrightconfig.json
 Justfile
 
 src/app/asgi.py

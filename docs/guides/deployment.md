@@ -86,7 +86,7 @@ Three jobs run on pushes to `main`, `master`, `devel`, `test`, `release` and on 
 | Job | What it does | Blocking? |
 | --- | --- | --- |
 | `test` | `uv sync --group dev`, then unit + integration + e2e tests through `just` | Yes |
-| `quality` | Ruff lint, Ruff format check, `just pyright` | Yes |
+| `quality` | Ruff lint, Ruff format check, `just ty` | Yes |
 | `security` | Exports locked requirements and runs `pip-audit` | No — the command ends with `|| true` |
 
 The security job currently reports findings without failing the build. Treat its output as advisory and decide policy in your organization.

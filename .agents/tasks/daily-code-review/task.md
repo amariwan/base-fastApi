@@ -12,7 +12,7 @@ Review the previous day's changes for correctness, security, and style.
 
 ## Steps
 1. Collect changed files.
-2. Run `just lint` and `just pyright`.
+2. Run `just lint` and `just ty`.
 3. Run targeted tests for affected modules.
 4. Summarize findings and open follow-up issues.
 

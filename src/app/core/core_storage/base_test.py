@@ -67,4 +67,4 @@ def test_file_metadata_is_frozen() -> None:
     assert meta.content_type == "text/plain"
 
     with pytest.raises(AttributeError):
-        meta.path = "changed"  # type: ignore[misc]
+        meta.path = "changed"  # ty: ignore[invalid-assignment]

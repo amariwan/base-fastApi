@@ -41,7 +41,7 @@ class S3StorageClient(StorageClient):
         access_key = settings.S3_ACCESS_KEY_ID.get_secret_value().strip() if settings.S3_ACCESS_KEY_ID else None
         secret_key = settings.S3_SECRET_ACCESS_KEY.get_secret_value().strip() if settings.S3_SECRET_ACCESS_KEY else None
 
-        session = boto3.session.Session(  # pyright: ignore[reportAttributeAccessIssue]
+        session = boto3.session.Session(
             aws_access_key_id=access_key,
             aws_secret_access_key=secret_key,
             region_name=settings.S3_REGION or None,

@@ -123,7 +123,7 @@ class TestAuthSettings:
 
     def test_clock_skew_secs_accepts_int_string(self) -> None:
         # Runtime coercion of environment-style strings is the behavior under test.
-        settings = AuthSettings(CLOCK_SKEW_SECS="45")  # pyright: ignore[reportArgumentType]
+        settings = AuthSettings(CLOCK_SKEW_SECS="45")
         assert settings.CLOCK_SKEW_SECS == 45
 
     def test_clock_skew_secs_defaults_to_60(self) -> None:

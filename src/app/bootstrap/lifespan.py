@@ -4,7 +4,7 @@ from __future__ import annotations
 
 import asyncio
 import logging
-from collections.abc import AsyncIterator, Awaitable, Callable
+from collections.abc import AsyncGenerator, Awaitable, Callable
 from contextlib import AsyncExitStack, asynccontextmanager, suppress
 from typing import cast
 
@@ -132,7 +132,7 @@ async def close_resource_stack(stack: AsyncExitStack, *, shutdown_timeout: float
 
 
 @asynccontextmanager
-async def lifespan(app: FastAPI) -> AsyncIterator[None]:
+async def lifespan(app: FastAPI) -> AsyncGenerator[None]:
     """Start resources, yield, and unwind them in reverse order exactly once."""
 
     settings = _resolve_settings(app)

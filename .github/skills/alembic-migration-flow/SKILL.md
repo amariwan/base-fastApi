@@ -33,7 +33,7 @@ Use this skill when schema migration behavior or migration automation changes in
 ## Validation
 - Use the repo tasks for migration and tests when possible
 - Prefer just test-integration for DB-touching flow changes
-- Use just pyright when changing migration helper signatures or settings access
+- Use just ty when changing migration helper signatures or settings access
 
 ## References
 - alembic/env.py

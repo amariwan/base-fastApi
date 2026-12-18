@@ -1,6 +1,7 @@
 """Unified embedding model registry and bounded async service."""
 
 import asyncio
+from typing import Literal
 
 from app.core.core_ai.contracts import AIProviderError, AIRequestTimeoutError
 from app.core.core_ai.embeddings.registry import EmbeddingRegistry
@@ -33,7 +34,7 @@ class EmbeddingService:
         self,
         texts: list[str],
         *,
-        input_type: str,
+        input_type: Literal["query", "document"],
         model_id: str | None,
     ) -> tuple[tuple[float, ...], ...]:
         if not texts or any(not text.strip() for text in texts):
@@ -43,7 +44,7 @@ class EmbeddingService:
         model = self._registry.get(model_id or self._default_model)
         try:
             async with asyncio.timeout(self._timeout_seconds):
-                result = await model.embed(texts, input_type=input_type)  # type: ignore[arg-type]
+                result = await model.embed(texts, input_type=input_type)
         except TimeoutError as exc:
             raise AIRequestTimeoutError("Embedding request timed out") from exc
         except asyncio.CancelledError:

@@ -71,7 +71,7 @@ class MyJSONFormatter(logging.Formatter):
             "timestamp": dt.datetime.fromtimestamp(record.created, tz=berlin_tz).isoformat(),
             "log_type": getattr(record, "log_type", "SINGLE"),
         }
-        if record.exc_info is not None:
+        if record.exc_info:
             always_fields["exec_info"] = self.formatException(record.exc_info)
 
         if record.stack_info is not None:

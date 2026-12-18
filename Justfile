@@ -115,10 +115,10 @@ fix:
     uvx ruff check --fix .
     just fmt
 
-pyright:
-    npx --yes pyright src tests
+ty:
+    {{UV}} ty check src tests
 
-check: lint pyright test-all
+check: lint ty test-all
 fix-all: fix fmt
 
 update:

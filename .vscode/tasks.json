@@ -85,7 +85,7 @@
       "problemMatcher": []
     },
     {
-      "label": "check: lint + pyright + tests",
+      "label": "check: lint + ty + tests",
       "type": "shell",
       "command": "just check",
       "group": "build",

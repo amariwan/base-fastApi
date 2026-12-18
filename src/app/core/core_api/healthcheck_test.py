@@ -1,7 +1,6 @@
 """Healthcheck tests, including intentionally white-box diagnostic coverage."""
 
 # These tests exercise private diagnostic seams directly to avoid network probes.
-# pyright: reportPrivateUsage=false
 
 import asyncio
 from types import SimpleNamespace

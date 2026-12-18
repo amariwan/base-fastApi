@@ -21,7 +21,7 @@ This skill summarizes the repository's CI intent and maps GitLab CI jobs to GitH
 
 ## Typical Job Mapping
 - `backend:test` -> `test` job (runs `just test -m "unit or integration or e2e"`)
-- `backend:quality` -> `quality` job (runs `just lint`, `just pyright`)
+- `backend:quality` -> `quality` job (runs `just lint`, `just ty`)
 - `backend:security` -> `security` job (exports locked requirements and runs `pip-audit`)
 - `backend:build:*` -> `build-*` jobs (docker build + artifact upload)
 

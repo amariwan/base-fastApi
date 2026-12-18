@@ -85,7 +85,7 @@ base-fastApi now includes:
 - filesystem/S3 storage, memory/Redis cache, Pub/Sub channels, and email adapters;
 - lifecycle-owned startup, shutdown, health, and migration policy;
 - optional PydanticAI infrastructure for inference, retrieval, agents, tools, MCP, workflows, and evals;
-- Ruff, Pyright, pytest, `uv`, `just`, and CI workflows.
+- Ruff, ty, pytest, `uv`, `just`, and CI workflows.
 
 The database is optional. AI is off by default. Cloud data transmission is opt-in. Product-specific decisions stay outside the platform layer.
 

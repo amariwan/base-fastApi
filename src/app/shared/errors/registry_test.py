@@ -55,7 +55,7 @@ class TestErrorEntry:
     def test_frozen(self) -> None:
         entry = ErrorEntry(code="TEST", message="Test")
         with pytest.raises(AttributeError):
-            entry.code = "CHANGED"  # type: ignore[misc]
+            entry.code = "CHANGED"  # ty: ignore[invalid-assignment]
 
     def test_defaults(self) -> None:
         entry = ErrorEntry(code="TEST", message="msg")

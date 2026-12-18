@@ -1,7 +1,6 @@
 """Startup-check tests for migration failure policy."""
 
 # This test patches the private migration runner to isolate policy behaviour.
-# pyright: reportPrivateUsage=false
 
 import asyncio
 from types import SimpleNamespace

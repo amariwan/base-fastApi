@@ -81,7 +81,7 @@ covered by tests.
   where the observable semantics are interchangeable.
 - FastAPI dependencies, middleware, and routes use focused application tests.
 - Changes are verified in the repository devcontainer with the narrowest
-  affected test first, followed by Ruff/Pyright and broader checks as risk
+  affected test first, followed by Ruff/ty and broader checks as risk
   requires.
 
 ## Adding a storage provider

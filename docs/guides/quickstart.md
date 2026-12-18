@@ -8,9 +8,8 @@
 | [`uv`](https://docs.astral.sh/uv/) | Current release | Environment and dependency management |
 | [`just`](https://just.systems/) | Optional | All recipes are thin wrappers around `uv` commands |
 | Git | Any recent version | |
-| Node.js + npm | Optional | Required by `just pyright` (Pyright is distributed through npm) |
 
-Ruff and Pyright are configured for Python 3.13. Python 3.12 is supported by the project metadata; using 3.13 avoids tooling/version drift.
+Ruff and ty are configured for Python 3.13. Python 3.12 is supported by the project metadata; using 3.13 avoids tooling/version drift.
 
 ## Install
 
@@ -115,8 +114,8 @@ Run the smallest relevant scope first, then widen it. External services are disa
 
 ```bash
 just lint     # ruff check + ruff format --check
-just pyright  # pyright src tests
-just check    # lint + pyright + all tests
+just ty       # ty check src tests
+just check    # lint + ty + all tests
 ```
 
 `just fix` applies Ruff fixes and formatting. Review its diff before committing.

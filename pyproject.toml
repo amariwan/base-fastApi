@@ -38,6 +38,7 @@ dev = [
     "pyinstrument>=5.1.2",
     "psycopg>=3.2",
     "ruff>=0.15.0",
+    "ty>=1.5.0",
     "pytest-asyncio>=1.3.0,<2.0.0",
 ]
 
@@ -93,9 +94,10 @@ omit = ["alembic/*"]
 show_missing = true
 skip_empty = true
 
-[tool.pyright]
-pythonVersion = "3.13"
-typeCheckingMode = "strict"
-include = ["app", "tests"]
+[tool.ty.environment]
+python-version = "3.13"
+extra-paths = ["src"]
+
+[tool.ty.src]
+include = ["src", "tests"]
 exclude = ["alembic/versions"]
-reportMissingTypeStubs = "warning"

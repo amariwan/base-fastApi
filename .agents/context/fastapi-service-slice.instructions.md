@@ -12,5 +12,5 @@ applyTo: '**/*.py'
 - Validate with the narrowest relevant command first, then broaden only when needed:
   - `just test-unit` for affected unit behavior
   - `just lint` for style/lint checks
-  - `just pyright` for typing checks
+  - `just ty` for typing checks
   - `just test` for wider confidence when changes are broad

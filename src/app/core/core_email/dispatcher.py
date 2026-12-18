@@ -40,10 +40,11 @@ class CeleryEmailQueue:
         self._task_name = task_name
 
     async def enqueue(self, message: EmailMessage) -> None:
+        kwargs: dict[str, object] = {"message": message.to_payload()}
         send = partial(
             self._celery_app.send_task,
             self._task_name,
-            kwargs={"message": message.to_payload()},
+            kwargs=kwargs,
         )
         await asyncio.to_thread(send)
 

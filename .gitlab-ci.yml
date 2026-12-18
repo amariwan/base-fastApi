@@ -27,7 +27,6 @@
 .default-python-job:
   image: ghcr.io/astral-sh/uv:alpine
   before_script:
-    - apk add --no-cache nodejs npm
     - curl -sSf https://just.systems/install.sh | bash -s -- --to /usr/local/bin
     - cd backend
     - uv sync --group dev
@@ -67,7 +66,7 @@ backend:quality:
   script:
     - uv run ruff check .
     - uv run ruff format --check .
-    - just pyright
+    - just ty
   rules: *backend-rules
 
 # ============================================================================
