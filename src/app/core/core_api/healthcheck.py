@@ -36,7 +36,7 @@ healthcheck_router = router
 
 
 def _collect_runtime_services(request: Request) -> dict[str, RuntimeService]:
-    runtime_services = getattr(request.app.state, "runtime_services", [])
+    runtime_services = cast(list[RuntimeService], request.app.state.runtime_services)
     return {runtime_service.registration.name: runtime_service for runtime_service in runtime_services}
 
 
@@ -63,8 +63,8 @@ def _check_app_state(request: Request) -> HealthCheckResult:
     app_settings = get_app_settings()
     db_settings = get_db_settings()
     storage_settings = get_storage_settings()
-    service_registrations = getattr(request.app.state, "service_registrations", [])
-    runtime_services = getattr(request.app.state, "runtime_services", [])
+    service_registrations = cast(list[ServiceRegistration], request.app.state.service_registrations)
+    runtime_services = cast(list[RuntimeService], request.app.state.runtime_services)
     details: dict[str, object] = {
         "api_prefix": app_settings.API_PREFIX,
         "db_enabled": db_settings.DB_ENABLED,
@@ -221,7 +221,7 @@ async def _collect_health_checks(request: Request) -> dict[str, HealthCheckResul
     }
 
     runtime_services = _collect_runtime_services(request)
-    service_registrations = getattr(request.app.state, "service_registrations", [])
+    service_registrations = cast(list[ServiceRegistration], request.app.state.service_registrations)
     if service_registrations:
         service_checks = await asyncio.gather(
             *[

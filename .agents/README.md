@@ -57,6 +57,7 @@ doubt, update `.agents/` first and mirror to `.github/`.
 | --- | --- |
 | api-contract-engineer | API transport contracts, schemas, routers, OpenAPI |
 | auth-access-engineer | JWT auth, dependencies, RBAC/ACL |
+| security-reviewer | Security review of code changes |
 | config-settings-engineer | Configuration and settings |
 | core-ai-engineer | Core AI infrastructure |
 | core-platform-engineer | Core platform capabilities |
@@ -72,6 +73,7 @@ doubt, update `.agents/` first and mirror to `.github/`.
 | bug-triager | Bug triage and classification |
 | api-designer | API contract design and review |
 | db-optimizer | Database performance optimization |
+| performance-engineer | Performance analysis and optimization |
 | observability-engineer | Logging, tracing, metrics |
 | test-coverage-engineer | Test coverage improvement |
 | docs-writer | Documentation updates |

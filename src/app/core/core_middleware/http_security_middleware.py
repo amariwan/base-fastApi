@@ -1,10 +1,11 @@
 from __future__ import annotations
 
 import logging
+import re
 import time
 import uuid
 from asyncio import Lock
-from collections import defaultdict
+from collections import defaultdict, deque
 from collections.abc import Awaitable, Callable
 from dataclasses import dataclass
 
@@ -14,6 +15,23 @@ from fastapi.responses import JSONResponse
 from starlette.responses import Response
 
 logger = logging.getLogger("app_logger")
+
+_REQUEST_ID_PATTERN = re.compile(r"^[A-Za-z0-9._-]{1,128}$")
+
+
+def _request_id(request: Request) -> str:
+    """Return the correlation ID established by the request-id middleware."""
+
+    value = getattr(request.state, "request_id", None)
+    return value if isinstance(value, str) and value else "-"
+
+
+def _safe_request_id(raw: str | None) -> str:
+    """Accept a bounded, log-safe client request ID or generate a new one."""
+
+    if raw is not None and _REQUEST_ID_PATTERN.fullmatch(raw):
+        return raw
+    return str(uuid.uuid4())
 
 
 @dataclass(frozen=True)
@@ -41,30 +59,34 @@ def register_http_logging_middleware(
     async def http_logging_middleware(
         request: Request, call_next: Callable[[Request], Awaitable[Response]]
     ) -> Response:
-        started = time.time()
+        started = time.perf_counter()
+        request_id = _request_id(request)
+        path = request.url.path
         if request_logging_enabled:
             logger.info(
-                "HTTP request %s %s from %s",
+                "HTTP request %s %s from %s [request_id=%s]",
                 request.method,
-                request.url.path,
+                path,
                 request.client.host if request.client else "unknown",
+                request_id,
             )
 
         try:
             response = await call_next(request)
         except Exception:
             if fault_logging_enabled:
-                logger.exception("HTTP failure %s %s", request.method, request.url.path)
+                logger.exception("HTTP failure %s %s [request_id=%s]", request.method, path, request_id)
             raise
 
         if response_logging_enabled:
-            duration_ms = int((time.time() - started) * 1000)
+            duration_ms = int((time.perf_counter() - started) * 1000)
             logger.info(
-                "HTTP response %s %s -> %s in %sms",
+                "HTTP response %s %s -> %s in %sms [request_id=%s]",
                 request.method,
-                request.url.path,
+                path,
                 response.status_code,
                 duration_ms,
+                request_id,
             )
         return response
 
@@ -106,6 +128,14 @@ def register_request_size_middleware(app: FastAPI, *, max_request_size_bytes: in
             is_upload = request.headers.get("content-type", "").startswith("multipart/form-data")
             limit = max_upload_size_bytes if is_upload else max_request_size_bytes
             if size > limit:
+                logger.warning(
+                    "HTTP request rejected by size limit: %s %s size=%s limit=%s [request_id=%s]",
+                    request.method,
+                    request.url.path,
+                    size,
+                    limit,
+                    _request_id(request),
+                )
                 return JSONResponse(
                     status_code=413,
                     content={"detail": msg.get(MessageKeys.REQUEST_TOO_LARGE, limit=limit)},
@@ -142,7 +172,7 @@ def register_security_headers_middleware(
 def register_request_id_middleware(app: FastAPI) -> None:
     @app.middleware("http")
     async def request_id_middleware(request: Request, call_next: Callable[[Request], Awaitable[Response]]) -> Response:
-        request_id = request.headers.get("X-Request-ID") or str(uuid.uuid4())
+        request_id = _safe_request_id(request.headers.get("X-Request-ID"))
         request.state.request_id = request_id
         response = await call_next(request)
         response.headers["X-Request-ID"] = request_id
@@ -153,7 +183,7 @@ def register_rate_limit_middleware(app: FastAPI, *, enabled: bool, max_requests:
     if not enabled:
         return
 
-    windows: dict[str, list[float]] = defaultdict(list)
+    windows: dict[str, deque[float]] = defaultdict(deque)
     lock = Lock()
     # Track request count for periodic cleanup without unbounded memory growth
     req_count: list[int] = [0]
@@ -166,8 +196,17 @@ def register_rate_limit_middleware(app: FastAPI, *, enabled: bool, max_requests:
         cutoff = now - window_seconds
 
         async with lock:
-            hits = [t for t in windows[client_id] if t >= cutoff]
+            hits = windows[client_id]
+            while hits and hits[0] < cutoff:
+                hits.popleft()
             if len(hits) >= max_requests:
+                logger.warning(
+                    "HTTP request rate limited: %s %s client=%s [request_id=%s]",
+                    request.method,
+                    request.url.path,
+                    client_id,
+                    _request_id(request),
+                )
                 return JSONResponse(
                     status_code=429,
                     content={"detail": msg.get(MessageKeys.RATE_LIMIT_EXCEEDED)},
@@ -175,18 +214,17 @@ def register_rate_limit_middleware(app: FastAPI, *, enabled: bool, max_requests:
                         "Retry-After": str(window_seconds),
                         "X-RateLimit-Limit": str(max_requests),
                         "X-RateLimit-Remaining": "0",
-                        "X-RateLimit-Reset": str(int(min(hits) + window_seconds)),
+                        "X-RateLimit-Reset": str(int(hits[0] + window_seconds)),
                     },
                 )
             hits.append(now)
-            windows[client_id] = hits
 
             # Periodically remove entries for clients whose window has fully expired
             req_count[0] += 1
             if req_count[0] >= cleanup_interval:
                 req_count[0] = 0
-                stale = [k for k, ts in windows.items() if not any(t >= cutoff for t in ts)]
-                for k in stale:
-                    del windows[k]
+                stale = [key for key, timestamps in windows.items() if not timestamps or timestamps[-1] < cutoff]
+                for key in stale:
+                    del windows[key]
 
         return await call_next(request)

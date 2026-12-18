@@ -7,6 +7,7 @@ from collections.abc import Awaitable, Callable, Mapping
 from dataclasses import dataclass, field
 from importlib import import_module
 from pathlib import Path
+from typing import cast
 
 from app.core.core_messages import MessageKeys, msg
 from fastapi import APIRouter, FastAPI
@@ -30,6 +31,9 @@ class ServiceRegistration:
 class RuntimeService:
     registration: ServiceRegistration
     startup_results: list[object] = field(default_factory=list)
+
+
+RouterRegistrar = Callable[[APIRouter, str, ServiceRegistration], None]
 
 
 def discover_service_module_names(services_dir: Path | None = None) -> list[str]:
@@ -78,6 +82,7 @@ def _coerce_registration(module_name: str, payload: object) -> ServiceRegistrati
         raise TypeError(f"{module_name}.register_service().shutdown must be list[callable]")
     if runtime_config_hook is not None and not callable(runtime_config_hook):
         raise TypeError(f"{module_name}.register_service().runtime_config must be callable")
+    typed_runtime_config_hook = cast(Callable[[], Mapping[str, object]] | None, runtime_config_hook)
     if not isinstance(use_api_prefix, bool):
         raise TypeError(f"{module_name}.register_service().use_api_prefix must be bool")
 
@@ -86,7 +91,7 @@ def _coerce_registration(module_name: str, payload: object) -> ServiceRegistrati
         routers=routers,
         startup_hooks=startup_hooks,
         shutdown_hooks=shutdown_hooks,
-        runtime_config_hook=runtime_config_hook,
+        runtime_config_hook=typed_runtime_config_hook,
         use_api_prefix=use_api_prefix,
     )
 
@@ -127,22 +132,44 @@ def get_service_registrations() -> list[ServiceRegistration]:
     return registrations
 
 
-def register_service_routers(app: FastAPI, api_prefix: str, registrations: list[ServiceRegistration]) -> None:
+def register_service_routers(
+    app: FastAPI,
+    api_prefix: str,
+    registrations: list[ServiceRegistration],
+    registrar: RouterRegistrar | None = None,
+) -> None:
     for registration in registrations:
+        prefix = api_prefix if registration.use_api_prefix else ""
         for router in registration.routers:
-            if registration.use_api_prefix:
-                app.include_router(router, prefix=api_prefix)
+            if registrar is not None:
+                registrar(router, prefix, registration)
+            elif prefix:
+                app.include_router(router, prefix=prefix)
             else:
                 app.include_router(router)
 
 
+async def start_service(app: FastAPI, registration: ServiceRegistration) -> RuntimeService:
+    """Start one service and roll its own hooks back if startup fails."""
+
+    runtime_service = RuntimeService(registration=registration)
+    try:
+        for startup_hook in registration.startup_hooks:
+            runtime_service.startup_results.append(await _maybe_await(startup_hook(app)))
+    except BaseException:
+        await run_service_shutdown(app, [runtime_service])
+        raise
+    return runtime_service
+
+
 async def run_service_startup(app: FastAPI, registrations: list[ServiceRegistration]) -> list[RuntimeService]:
     runtime_services: list[RuntimeService] = []
-    for registration in registrations:
-        results: list[object] = []
-        for startup_hook in registration.startup_hooks:
-            results.append(await _maybe_await(startup_hook(app)))
-        runtime_services.append(RuntimeService(registration=registration, startup_results=results))
+    try:
+        for registration in registrations:
+            runtime_services.append(await start_service(app, registration))
+    except BaseException:
+        await run_service_shutdown(app, runtime_services)
+        raise
     return runtime_services
 
 

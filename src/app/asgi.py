@@ -1,7 +1,5 @@
-from .views import app
+"""Expose the FastAPI app instance for ASGI servers."""
 
-"""
-Expose the FastAPI app instance for ASGI servers. Configure logging or crash reporting here if needed.
-"""
+from app.main import app
 
 __all__ = ["app"]

@@ -2,8 +2,6 @@ import logging
 from collections.abc import Mapping
 from typing import TypeGuard, cast
 
-from fastapi import APIRouter, Depends, Request
-
 from app.config import AppSettings, DbSettings, get_app_settings, get_db_settings
 from app.core.core_api.schemas import (
     RuntimeConfigResponse,
@@ -13,7 +11,9 @@ from app.core.core_api.schemas import (
 )
 from app.core.core_auth import require_admin
 from app.core.core_auth.settings import AuthSettings, RoleSettings, get_auth_settings, get_role_settings
+from app.core.core_extensions.loader import ServiceRegistration
 from app.core.core_storage.settings import StorageSettings, get_storage_settings
+from fastapi import APIRouter, Depends, Request
 
 logger = logging.getLogger("app_logger")
 
@@ -104,7 +104,7 @@ def _serialize_storage_settings(settings: StorageSettings) -> RuntimeConfigSecti
 
 def _collect_runtime_config_sections(request: Request) -> ServiceRuntimeConfig:
     runtime_config: ServiceRuntimeConfig = {}
-    for registration in getattr(request.app.state, "service_registrations", []):
+    for registration in cast(list[ServiceRegistration], request.app.state.service_registrations):
         runtime_config_hook = getattr(registration, "runtime_config_hook", None)
         if not callable(runtime_config_hook):
             continue

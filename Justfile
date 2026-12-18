@@ -116,7 +116,7 @@ fix:
     just fmt
 
 mypy *args="":
-    {{UV}} mypy app {{args}}
+    {{UV}} mypy src {{args}}
 
 mypy-report:
     {{UV}} mypy src --txt-report mypy-report

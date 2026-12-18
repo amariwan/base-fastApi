@@ -12,6 +12,7 @@ agents:
   - performance-engineer
   - security-reviewer
   - storage-integration-engineer
+  - service-slice-engineer
   - quality-investigator
   - fastapi-architect
   - incident-responder
@@ -22,6 +23,7 @@ agents:
   - db-optimizer
   - observability-engineer
   - test-coverage-engineer
+  - test-engineer
   - docs-writer
 
 skills_dir: skills/

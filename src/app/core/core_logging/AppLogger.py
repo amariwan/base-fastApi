@@ -6,7 +6,7 @@ import logging.config
 import pathlib
 from logging import getLogger
 
-from app.config import get_app_settings
+from app.config import AppSettings, get_app_settings
 from app.core.core_logging.LogTypeAdapter import LogTypeAdapter
 
 fastapi_logger = logging.getLogger("app_logger")
@@ -16,14 +16,14 @@ single_logger = LogTypeAdapter(getLogger("single"), {"log_type": "SINGLE"})
 journey_logger = LogTypeAdapter(getLogger("journey"), {"log_type": "JOURNEY"})
 
 
-def setup_logging() -> None:
+def setup_logging(app_settings: AppSettings | None = None) -> None:
     """Configure application logging from the checked-in JSON config.
 
     Configuration is intentionally explicit: importing a logger module must
     not mutate the process-wide logging configuration. The application factory
     invokes this function during app construction.
     """
-    app_settings = get_app_settings()
+    app_settings = app_settings if app_settings is not None else get_app_settings()
     fastapi_logger.debug("Setting up logging with level: %s", app_settings.LOG_LEVEL.value)
     config_file = pathlib.Path(__file__).parent / "logger_config_files/stdout_config.json"
     with config_file.open() as f_in:

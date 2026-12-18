@@ -55,6 +55,7 @@ class AppSettings(BaseSettings):
 
     MAX_REQUEST_SIZE_BYTES: int = 10 * 1024 * 1024
     MAX_UPLOAD_SIZE_BYTES: int = 50 * 1024 * 1024
+    SHUTDOWN_TIMEOUT_SECONDS: float = 10.0
 
     RATE_LIMIT_ENABLED: bool = False
     RATE_LIMIT_MAX_REQUESTS: int = 100

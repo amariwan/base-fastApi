@@ -146,20 +146,28 @@ async def _initialize_database_startup(
     await _handle_auto_migrations(app_settings, db_settings, ensure_db_schema)
 
 
-async def perform_startup_checks() -> None:
+async def perform_startup_checks(
+    app_settings: AppSettings | None = None,
+    db_settings: DbSettings | None = None,
+) -> None:
     """High-level orchestrator used by the application lifespan.
 
     This wraps S3/DB probes, migration decisions and execution and the
     optional `ensure_db_schema()` fallback. It raises on fatal errors when
     `STARTUP_FAIL_ON_ERROR` is enabled; otherwise it logs problems and
     returns normally to allow the app to start in degraded mode.
+
+    Callers that already resolved settings can pass them in to avoid repeated
+    configuration lookups.
     """
     # Local imports to avoid potential import cycles at module import time
-    from app.config import get_app_settings, get_db_settings
     from app.core.core_db.async_db_session_maker import ensure_db_schema
 
-    app_settings = get_app_settings()
-    db_settings = get_db_settings()
+    if app_settings is None or db_settings is None:
+        from app.config import get_app_settings, get_db_settings
+
+        app_settings = app_settings if app_settings is not None else get_app_settings()
+        db_settings = db_settings if db_settings is not None else get_db_settings()
 
     logger.info("Starting DB/S3 startup checks")
 

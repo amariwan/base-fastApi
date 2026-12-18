@@ -8,11 +8,10 @@ from types import SimpleNamespace
 from typing import cast
 
 import pytest
-from fastapi import FastAPI, Request
-from starlette.datastructures import State
-
 from app.core.core_api import healthcheck
 from app.core.core_extensions.loader import ServiceRegistration
+from fastapi import FastAPI, Request
+from starlette.datastructures import State
 
 
 def test_check_service_registration_collects_runtime_config() -> None:
@@ -44,6 +43,8 @@ def test_collect_liveness_checks_does_not_probe_external_dependencies(monkeypatc
     monkeypatch.setattr(healthcheck, "check_storage", fail_storage)
 
     app = FastAPI()
+    app.state.service_registrations = []
+    app.state.runtime_services = []
     request: Request[State] = cast(Request[State], type("Request", (), {"app": app})())
 
     result = healthcheck._collect_liveness_checks(request)
@@ -69,6 +70,8 @@ def test_check_app_state_uses_canonical_auth_settings(monkeypatch: pytest.Monkey
     monkeypatch.setattr(healthcheck, "get_storage_settings", lambda: storage_settings)
 
     request: Request[State] = cast(Request[State], type("Request", (), {"app": FastAPI()})())
+    request.app.state.service_registrations = []
+    request.app.state.runtime_services = []
     result = healthcheck._check_app_state(request)
 
     assert result.details["auth_mode"] == "hs"

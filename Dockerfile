@@ -8,12 +8,6 @@ RUN apt-get update && apt-get install -y --no-install-recommends \
   ca-certificates \
   tzdata \
   curl \
-  fontconfig \
-  && if [ "${INSTALL_LIBREOFFICE}" = "true" ]; then \
-    apt-get install -y --no-install-recommends \
-
-    && fc-cache -f -v; \
-  fi \
   && apt-get clean \
   && rm -rf /var/lib/apt/lists/*
 
