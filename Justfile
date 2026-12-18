@@ -122,7 +122,7 @@ mypy-report:
     {{UV}} mypy src --txt-report mypy-report
 
 pyright:
-    uvx pyright src tests
+    uv run --with pyright pyright src tests
 
 check: lint mypy pyright test-all
 fix-all: fix fmt

@@ -91,8 +91,7 @@ exclude = [
 
 [[tool.mypy.overrides]]
 module = [
-    "arq",
-    "arq.*",
+
 ]
 ignore_missing_imports = true
 disallow_untyped_defs = false

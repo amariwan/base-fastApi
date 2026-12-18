@@ -17,7 +17,7 @@ from __future__ import annotations
 
 import asyncio
 import time
-from typing import Any
+from typing import Any, cast
 from unittest.mock import MagicMock, patch
 
 import jwt
@@ -31,6 +31,7 @@ from app.core.core_auth.settings import AuthSettings, RoleSettings
 from app.shared.types import JSONValue
 from cryptography.hazmat.primitives.asymmetric import rsa
 from fastapi import HTTPException
+from pydantic import SecretStr
 
 # ---------------------------------------------------------------------------
 # Shared RSA key pair (module-scoped — generated once per test run)
@@ -121,7 +122,8 @@ class TestAuthSettings:
         assert settings.ALGORITHMS == ["RS256", "ES256"]
 
     def test_clock_skew_secs_accepts_int_string(self) -> None:
-        settings = AuthSettings(CLOCK_SKEW_SECS="45")
+        # Runtime coercion of environment-style strings is the behavior under test.
+        settings = AuthSettings(CLOCK_SKEW_SECS="45")  # pyright: ignore[reportArgumentType]
         assert settings.CLOCK_SKEW_SECS == 45
 
     def test_clock_skew_secs_defaults_to_60(self) -> None:
@@ -337,7 +339,7 @@ class TestAlgorithmConfusion:
             ISSUER=_ISSUER,
             AUDIENCE=_AUDIENCE,
             ALGORITHMS=["HS256"],
-            HS_SECRET=secret,
+            HS_SECRET=SecretStr(secret),
             CLOCK_SKEW_SECS=30,
         )
         svc = JWTAuthService(settings=settings)
@@ -888,8 +890,9 @@ class TestRequireACLPerm:
             asyncio.run(_run())
         body = exc.value.detail
         assert isinstance(body, dict)
-        assert body["detail"] == "Cannot delete"
-        assert "required_perm" in body
+        detail_body = cast(dict[str, Any], body)
+        assert detail_body["detail"] == "Cannot delete"
+        assert "required_perm" in detail_body
 
     def test_owner_denied_when_owner_perm_insufficient(self) -> None:
         user = self._user("alice")

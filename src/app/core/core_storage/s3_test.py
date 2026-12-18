@@ -8,6 +8,7 @@ from app.core.core_storage.base import FileMetadata
 from app.core.core_storage.exceptions import StorageConfigError, StorageError, StorageFileNotFoundError
 from app.core.core_storage.s3 import S3StorageClient
 from app.core.core_storage.settings import StorageBackend, StorageSettings
+from pydantic import SecretStr
 
 # --------------------------------------------------------------------------- #
 # Fake boto3 helpers (pattern used in storage tests)
@@ -30,8 +31,8 @@ def _make_settings(
         STORAGE_BACKEND=StorageBackend.S3,
         S3_BUCKET=bucket,
         S3_ENDPOINT="http://minio:9000",
-        S3_ACCESS_KEY_ID="key",
-        S3_SECRET_ACCESS_KEY="secret",
+        S3_ACCESS_KEY_ID=SecretStr("key"),
+        S3_SECRET_ACCESS_KEY=SecretStr("secret"),
         S3_ADDRESSING_STYLE="path",
         S3_PREFIX=prefix,
         S3_SECURE=False,

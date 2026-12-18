@@ -1,16 +1,22 @@
 {
     "typeCheckingMode": "basic",
     "include": [
-        "app"
+        "src/app"
     ],
     "exclude": [
-        "tests"
+        "alembic/versions"
     ],
     "executionEnvironments": [
         {
-            "root": "app",
+            "root": "src",
             "extraPaths": [
-                "app"
+                "src"
+            ]
+        },
+        {
+            "root": "tests",
+            "extraPaths": [
+                "src"
             ]
         }
     ],

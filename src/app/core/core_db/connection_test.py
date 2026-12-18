@@ -1,5 +1,7 @@
 """Database URL coverage for every supported backend."""
 
+from typing import Literal
+
 import pytest
 from app.config import DbSettings
 from app.core.core_db.connection import build_async_database_url, build_sync_database_url
@@ -13,7 +15,7 @@ from app.core.core_db.connection import build_async_database_url, build_sync_dat
     ],
 )
 def test_build_database_urls_for_server_backends(
-    backend: str,
+    backend: Literal["postgresql", "mysql"],
     port: int,
     async_prefix: str,
     sync_prefix: str,
