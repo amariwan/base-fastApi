@@ -9,7 +9,6 @@ from typing import cast
 from unittest.mock import AsyncMock, patch
 
 import pytest
-
 from app.config import AppSettings
 from app.core.startup_checks import _run_startup_migrations
 

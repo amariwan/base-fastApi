@@ -26,9 +26,7 @@ This is the single most common ORM performance defect.
 authors = session.scalars(select(Author)).all()
 for author in authors:
     # one SELECT per author — N+1 round-trips
-    books = session.scalars(
-        select(Book).where(Book.author_id == author.id)
-    ).all()
+    books = session.scalars(select(Book).where(Book.author_id == author.id)).all()
     print(author.name, len(books))
 ```
 
@@ -36,11 +34,9 @@ for author in authors:
 ```python
 from sqlalchemy.orm import selectinload
 
-authors = session.scalars(
-    select(Author).options(selectinload(Author.books))
-).all()
+authors = session.scalars(select(Author).options(selectinload(Author.books))).all()
 for author in authors:
-    print(author.name, len(author.books))   # no extra queries
+    print(author.name, len(author.books))  # no extra queries
 ```
 
 **How to test:** Wrap the call in a query counter (e.g. SQLAlchemy's
@@ -50,7 +46,7 @@ statements is constant regardless of row count:
 ```python
 def test_authors_with_books_is_constant_queries(query_counter):
     load_authors_with_books(session)
-    assert query_counter.count <= 2   # one for authors, one for the selectin load
+    assert query_counter.count <= 2  # one for authors, one for the selectin load
 ```
 
 ---
@@ -67,7 +63,7 @@ SELECT * FROM orders WHERE status = 'open';
 ```
 ```python
 orders = session.scalars(select(Order).where(Order.status == "open")).all()
-total = sum(o.amount for o in orders)   # only needed `amount`, hydrated whole rows
+total = sum(o.amount for o in orders)  # only needed `amount`, hydrated whole rows
 ```
 
 **Compliant — project the columns you need:**
@@ -75,9 +71,7 @@ total = sum(o.amount for o in orders)   # only needed `amount`, hydrated whole r
 SELECT id, amount FROM orders WHERE status = 'open';
 ```
 ```python
-rows = session.execute(
-    select(Order.id, Order.amount).where(Order.status == "open")
-).all()
+rows = session.execute(select(Order.id, Order.amount).where(Order.status == "open")).all()
 total = sum(amount for _id, amount in rows)
 ```
 
@@ -109,7 +103,7 @@ class Order(Base):
     __tablename__ = "orders"
     id: Mapped[int] = mapped_column(primary_key=True)
     customer_id: Mapped[int] = mapped_column(index=True)
-    region: Mapped[str] = mapped_column(index=True)   # predicate column indexed
+    region: Mapped[str] = mapped_column(index=True)  # predicate column indexed
 ```
 ```sql
 SELECT customer_id FROM orders WHERE region = 'EU' GROUP BY customer_id;
@@ -131,16 +125,14 @@ statement. Prefer a single bulk `UPDATE`/`INSERT ... SELECT`.
 ```python
 for user in session.scalars(select(User).where(User.inactive)):
     user.archived = True
-    session.flush()        # a write per row
+    session.flush()  # a write per row
 ```
 
 **Compliant — one set-based statement:**
 ```python
 from sqlalchemy import update
 
-session.execute(
-    update(User).where(User.inactive.is_(True)).values(archived=True)
-)
+session.execute(update(User).where(User.inactive.is_(True)).values(archived=True))
 ```
 
 **How to test:** Count emitted `UPDATE` statements (query-counter fixture) and assert it
@@ -182,9 +174,7 @@ session.execute(text(f"SELECT * FROM users WHERE email = '{email}'"))  # injecta
 
 **Compliant:**
 ```python
-session.execute(
-    text("SELECT id FROM users WHERE email = :email"), {"email": email}
-)
+session.execute(text("SELECT id FROM users WHERE email = :email"), {"email": email})
 # or, preferred, the expression language:
 session.scalar(select(User.id).where(User.email == email))
 ```

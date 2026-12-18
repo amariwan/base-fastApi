@@ -97,9 +97,7 @@ class DatabasePaginator:
         }
 
 
-def get_db_paginator(
-    offset: int = 0, limit: int = 100, q: str | None = None
-) -> DatabasePaginator:
+def get_db_paginator(offset: int = 0, limit: int = 100, q: str | None = None) -> DatabasePaginator:
     return DatabasePaginator(offset=offset, limit=limit, q=q)
 
 

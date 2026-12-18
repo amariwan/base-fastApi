@@ -6,27 +6,29 @@
 from pydantic import BaseModel, EmailStr, Field, field_validator, model_validator
 from typing import Self
 
+
 class UserCreate(BaseModel):
     email: EmailStr
     password: str = Field(min_length=8)
     username: str = Field(min_length=3, max_length=50)
     age: int = Field(ge=18, le=120)
 
-    @field_validator('password')
+    @field_validator("password")
     @classmethod
     def validate_password(cls, v: str) -> str:
         if not any(c.isupper() for c in v):
-            raise ValueError('Password must contain uppercase')
+            raise ValueError("Password must contain uppercase")
         if not any(c.isdigit() for c in v):
-            raise ValueError('Password must contain digit')
+            raise ValueError("Password must contain digit")
         return v
 
-    @field_validator('username')
+    @field_validator("username")
     @classmethod
     def validate_username(cls, v: str) -> str:
         if not v.isalnum():
-            raise ValueError('Username must be alphanumeric')
+            raise ValueError("Username must be alphanumeric")
         return v.lower()
+
 
 class UserUpdate(BaseModel):
     email: EmailStr | None = None
@@ -45,6 +47,7 @@ class UserResponse(BaseModel):
     is_active: bool = True
     created_at: datetime
 
+
 # Usage with SQLAlchemy model
 user_response = UserResponse.model_validate(db_user)
 ```
@@ -57,11 +60,11 @@ class OrderCreate(BaseModel):
     discount_code: str | None = None
     total: float
 
-    @model_validator(mode='after')
+    @model_validator(mode="after")
     def validate_order(self) -> Self:
         calculated = sum(item.price * item.quantity for item in self.items)
         if abs(self.total - calculated) > 0.01:
-            raise ValueError('Total does not match items')
+            raise ValueError("Total does not match items")
         return self
 ```
 
@@ -72,6 +75,7 @@ class Address(BaseModel):
     street: str
     city: str
     country: str = Field(default="US")
+
 
 class UserWithAddress(BaseModel):
     name: str
@@ -84,15 +88,14 @@ class UserWithAddress(BaseModel):
 class User(BaseModel):
     model_config = {
         "from_attributes": True,
-        "json_schema_extra": {
-            "example": {"email": "user@example.com", "username": "johndoe"}
-        }
+        "json_schema_extra": {"example": {"email": "user@example.com", "username": "johndoe"}},
     }
 
     id: int
     email: EmailStr
     password: str = Field(exclude=True)  # Never serialize
     internal_id: str = Field(repr=False)  # Hide from repr
+
 
 # Serialize with aliases
 class ApiResponse(BaseModel):
@@ -106,6 +109,7 @@ class ApiResponse(BaseModel):
 ```python
 from pydantic_settings import BaseSettings, SettingsConfigDict
 
+
 class Settings(BaseSettings):
     model_config = SettingsConfigDict(
         env_file=".env",
@@ -118,6 +122,7 @@ class Settings(BaseSettings):
     DEBUG: bool = False
     CORS_ORIGINS: list[str] = ["http://localhost:3000"]
     API_V1_PREFIX: str = "/api/v1"
+
 
 settings = Settings()
 ```

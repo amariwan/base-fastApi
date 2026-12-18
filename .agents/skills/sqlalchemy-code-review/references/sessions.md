@@ -13,6 +13,7 @@ def get_user(user_id: int):
     user = session.get(User, user_id)
     return user  # Session leaked!
 
+
 # GOOD - using context manager
 def get_user(user_id: int) -> User | None:
     with Session() as session:
@@ -28,13 +29,16 @@ def get_user(user_id: int) -> User | None:
 # BAD - global session shared across requests
 session = Session()  # Module-level!
 
+
 @app.get("/users/{user_id}")
 async def get_user(user_id: int):
     user = session.get(User, user_id)  # Multiple requests share session!
     return user
 
+
 # GOOD - request-scoped session
 from contextlib import asynccontextmanager
+
 
 @asynccontextmanager
 async def get_db_session():
@@ -44,8 +48,9 @@ async def get_db_session():
         finally:
             await session.close()
 
+
 @app.get("/users/{user_id}")
-async def get_user(user_id: int, session = Depends(get_db_session)):
+async def get_user(user_id: int, session=Depends(get_db_session)):
     user = await session.get(User, user_id)
     return user
 ```
@@ -63,6 +68,7 @@ def create_user(name: str, email: str):
     session.commit()  # If this fails, session corrupted
     session.close()
     return user
+
 
 # GOOD - proper error handling
 def create_user(name: str, email: str) -> User:
@@ -85,19 +91,20 @@ def create_user(name: str, email: str) -> User:
 # BAD - blocking sync session in async
 from sqlalchemy.orm import Session
 
+
 async def get_user(user_id: int):
     with Session() as session:  # Blocks event loop!
         user = session.get(User, user_id)
         return user
 
+
 # GOOD - async session
 from sqlalchemy.ext.asyncio import AsyncSession
 
+
 async def get_user(user_id: int) -> User | None:
     async with AsyncSession() as session:
-        result = await session.execute(
-            select(User).where(User.id == user_id)
-        )
+        result = await session.execute(select(User).where(User.id == user_id))
         return result.scalar_one_or_none()
 ```
 
@@ -112,6 +119,7 @@ def get_user_data(user_id: int):
         user = session.get(User, user_id)
     return user.email  # DetachedInstanceError! Session closed
 
+
 # GOOD - access data before session closes
 def get_user_data(user_id: int) -> str | None:
     with Session() as session:
@@ -120,15 +128,15 @@ def get_user_data(user_id: int) -> str | None:
             return user.email
         return None
 
+
 # BETTER - use expunge or eager loading
 from sqlalchemy.orm import joinedload
+
 
 def get_user_with_posts(user_id: int) -> User | None:
     with Session() as session:
         user = session.execute(
-            select(User)
-            .options(joinedload(User.posts))
-            .where(User.id == user_id)
+            select(User).options(joinedload(User.posts)).where(User.id == user_id)
         ).scalar_one_or_none()
 
         if user:
@@ -153,6 +161,7 @@ def transfer_money(from_id: int, to_id: int, amount: float):
         to_account.balance += amount
         session.commit()  # Second commit - money lost if this fails!
 
+
 # GOOD - explicit transaction with begin()
 def transfer_money(from_id: int, to_id: int, amount: float):
     with Session() as session:
@@ -167,13 +176,12 @@ def transfer_money(from_id: int, to_id: int, amount: float):
             to_account.balance += amount
             # Both committed together or rolled back together
 
+
 # ASYNC version
 async def transfer_money(from_id: int, to_id: int, amount: float):
     async with AsyncSession() as session:
         async with session.begin():
-            result = await session.execute(
-                select(Account).where(Account.id.in_([from_id, to_id]))
-            )
+            result = await session.execute(select(Account).where(Account.id.in_([from_id, to_id])))
             accounts = {acc.id: acc for acc in result.scalars()}
 
             from_account = accounts[from_id]
@@ -197,6 +205,7 @@ def get_session():
     Session = sessionmaker(bind=engine)
     return Session()
 
+
 # GOOD - reuse engine and session factory
 from sqlalchemy import create_engine
 from sqlalchemy.orm import sessionmaker
@@ -206,35 +215,30 @@ engine = create_engine(
     "postgresql://...",
     pool_pre_ping=True,  # Verify connections
     pool_size=10,
-    max_overflow=20
+    max_overflow=20,
 )
 
 SessionLocal = sessionmaker(
     bind=engine,
     expire_on_commit=False,  # Don't expire objects on commit
     autocommit=False,
-    autoflush=False
+    autoflush=False,
 )
+
 
 def get_session():
     return SessionLocal()
 
+
 # ASYNC version
 from sqlalchemy.ext.asyncio import create_async_engine, AsyncSession
 
-async_engine = create_async_engine(
-    "postgresql+asyncpg://...",
-    pool_pre_ping=True,
-    pool_size=10
-)
+async_engine = create_async_engine("postgresql+asyncpg://...", pool_pre_ping=True, pool_size=10)
 
 AsyncSessionLocal = sessionmaker(
-    async_engine,
-    class_=AsyncSession,
-    expire_on_commit=False,
-    autocommit=False,
-    autoflush=False
+    async_engine, class_=AsyncSession, expire_on_commit=False, autocommit=False, autoflush=False
 )
+
 
 async def get_async_session():
     async with AsyncSessionLocal() as session:
@@ -258,6 +262,7 @@ async def process_order(order_id: int):
         if order.status == "pending":
             order.status = "completed"
             await session.commit()
+
 
 # GOOD - refresh after external operations
 async def process_order(order_id: int):

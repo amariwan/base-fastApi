@@ -16,7 +16,7 @@ def _make_app() -> FastAPI:
 
     @app.get("/raise-unified")
     async def raise_unified() -> None:
-        raise UnifiedApiError("TEMPLATE_NOT_FOUND")
+        raise UnifiedApiError("FILE_NOT_FOUND")
 
     @app.get("/raise-unified-details")
     async def raise_unified_details() -> None:
@@ -53,7 +53,7 @@ class TestUnifiedApiErrorHandler:
         body = resp.json()
         assert "error" in body
         error = body["error"]
-        assert error["code"] == "TEMPLATE_NOT_FOUND"
+        assert error["code"] == "FILE_NOT_FOUND"
         assert error["type"] == "error"
         assert "traceId" in error
         assert "timestamp" in error

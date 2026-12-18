@@ -113,6 +113,7 @@ from app.core.database import get_db, Base
 
 TEST_DATABASE_URL = "sqlite+aiosqlite:///:memory:"
 
+
 # Async fixtures need pytest_asyncio.fixture in pytest-asyncio's default strict mode
 @pytest_asyncio.fixture
 async def db_session():
@@ -120,13 +121,12 @@ async def db_session():
     async with engine.begin() as conn:
         await conn.run_sync(Base.metadata.create_all)
 
-    AsyncSessionLocal = sessionmaker(
-        engine, class_=AsyncSession, expire_on_commit=False
-    )
+    AsyncSessionLocal = sessionmaker(engine, class_=AsyncSession, expire_on_commit=False)
 
     async with AsyncSessionLocal() as session:
         yield session
     await engine.dispose()
+
 
 @pytest_asyncio.fixture
 async def client(db_session):
@@ -141,18 +141,15 @@ async def client(db_session):
         yield client
     app.dependency_overrides.clear()
 
+
 # tests/test_users.py
 import pytest
+
 
 @pytest.mark.asyncio
 async def test_create_user(client):
     response = await client.post(
-        "/api/v1/users/",
-        json={
-            "email": "test@example.com",
-            "password": "testpass123",
-            "name": "Test User"
-        }
+        "/api/v1/users/", json={"email": "test@example.com", "password": "testpass123", "name": "Test User"}
     )
     assert response.status_code == 201
     data = response.json()

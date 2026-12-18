@@ -358,9 +358,7 @@ class UserService:
         total_result = await self.db.execute(select(func.count(User.id)))
         total = total_result.scalar_one()
         # Enforce explicit deterministic ordering to ensure reliable pagination
-        result = await self.db.execute(
-            select(User).order_by(User.id).offset(skip).limit(limit)
-        )
+        result = await self.db.execute(select(User).order_by(User.id).offset(skip).limit(limit))
         return list(result.scalars()), total
 
     async def update(self, user_id: int, payload: UserUpdate) -> User | None:
@@ -381,9 +379,7 @@ class UserService:
         user = await self.get_by_email(email)
         if user is None or not pwd_context.verify(password, user.hashed_password):
             return None
-        expire = datetime.now(timezone.utc) + timedelta(
-            minutes=settings.access_token_expire_minutes
-        )
+        expire = datetime.now(timezone.utc) + timedelta(minutes=settings.access_token_expire_minutes)
         return jwt.encode(
             {"sub": str(user.id), "exp": expire},
             settings.secret_key,
@@ -438,30 +434,34 @@ async def client(db_session: AsyncSession):
 
     app.dependency_overrides[get_db] = override_get_db
 
-    async with AsyncClient(
-        transport=ASGITransport(app=app), base_url="http://test"
-    ) as ac:
+    async with AsyncClient(transport=ASGITransport(app=app), base_url="http://test") as ac:
         yield ac
 
 
 @pytest_asyncio.fixture
 async def registered_user(client: AsyncClient) -> dict:
-    resp = await client.post("/users/", json={
-        "email": "test@example.com",
-        "username": "testuser",
-        "password": "securepass1",
-        "password_confirm": "securepass1",
-    })
+    resp = await client.post(
+        "/users/",
+        json={
+            "email": "test@example.com",
+            "username": "testuser",
+            "password": "securepass1",
+            "password_confirm": "securepass1",
+        },
+    )
     assert resp.status_code == 201
     return resp.json()
 
 
 @pytest_asyncio.fixture
 async def auth_token(client: AsyncClient, registered_user: dict) -> str:
-    resp = await client.post("/users/token", data={
-        "username": "test@example.com",
-        "password": "securepass1",
-    })
+    resp = await client.post(
+        "/users/token",
+        data={
+            "username": "test@example.com",
+            "password": "securepass1",
+        },
+    )
     assert resp.status_code == 200
     return resp.json()["access_token"]
 
@@ -486,6 +486,7 @@ async def create_user(payload: UserCreate, db: DbDep):
     await db.commit()
     return user
 
+
 # Good: thin route, transactional service handling.
 @router.post("/users/", response_model=UserResponse, status_code=201)
 async def create_user(payload: UserCreate, db: DbDep):
@@ -499,6 +500,7 @@ async def create_user(payload: UserCreate, db: DbDep):
 @router.get("/items/")
 async def list_items(db: Session = Depends(get_db)):
     return db.query(Item).all()
+
 
 # Good: use async SQLAlchemy executions.
 @router.get("/items/")

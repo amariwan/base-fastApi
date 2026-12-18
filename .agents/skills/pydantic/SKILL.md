@@ -31,11 +31,11 @@ from pydantic import BaseModel, Field
 
 class Person(BaseModel):
     name: str
-    age: int = Field(description='The age of the person')
+    age: int = Field(description="The age of the person")
     birthdate: date | None = None
 
 
-p = Person(name='John', age=20, birthdate='1970-01-01')
+p = Person(name="John", age=20, birthdate="1970-01-01")
 ```
 
 Pydantic coerces compatible input: the ISO date string `'1970-01-01'` is parsed into a `date`.
@@ -57,7 +57,7 @@ from pydantic import BaseModel, Field
 
 
 class User(BaseModel):
-    first_name: str = Field(alias='name')
+    first_name: str = Field(alias="name")
 ```
 
 or using the annotated pattern:
@@ -117,11 +117,11 @@ class Model(BaseModel):
 
     constrained_int_bad: int
 
-    @field_validator('constrained_int_bad')  # This is bad
+    @field_validator("constrained_int_bad")  # This is bad
     @classmethod
     def validate(cls, v: int) -> int:
         if not v > 1:
-            raise ValueError('Value is not greater than 1')
+            raise ValueError("Value is not greater than 1")
         return v
 ```
 
@@ -159,7 +159,7 @@ from pydantic import AfterValidator, BaseModel, field_validator
 
 def is_even(value: int) -> int:
     if value % 2 == 1:
-        raise ValueError(f'{value} is not an even number')
+        raise ValueError(f"{value} is not an even number")
     return value
 
 
@@ -169,11 +169,11 @@ class Model(BaseModel):
     odd: int
 
     # If you define a validator as decorator, make sure to define it as classmethod.
-    @field_validator('odd', mode='after')
+    @field_validator("odd", mode="after")
     @classmethod
     def is_odd(cls, value: int) -> int:
         if value % 2 == 0:
-            raise ValueError(f'{value} is not an odd number')
+            raise ValueError(f"{value} is not an odd number")
         return value
 ```
 
@@ -208,7 +208,7 @@ from pydantic import BaseModel
 
 
 class Model(BaseModel):
-    self_ref: 'Model'
+    self_ref: "Model"
 ```
 
 Also note that in Python >= 3.14, annotation evaluation is deferred, so you should not use string annotations at all.
@@ -220,7 +220,7 @@ You might be tempted to define aliases like this:
 ```python
 from typing import TypeAlias
 
-JsonValue: TypeAlias = 'list[JsonValue] | dict[str, JsonValue] | str | bool | int | float | None'
+JsonValue: TypeAlias = "list[JsonValue] | dict[str, JsonValue] | str | bool | int | float | None"
 ```
 
 The alias needs to be quoted because it is recursive. Pydantic will generally *not* be able to evaluate a quoted `TypeAlias`.
@@ -231,7 +231,7 @@ type JsonValue = list[JsonValue] | dict[str, JsonValue] | str | bool | int | flo
 # Or, if not on Python >= 3.12:
 from typing_extensions import TypeAliasType
 
-JsonValue = TypeAliasType('JsonValue', 'list[JsonValue] | dict[str, JsonValue] | str | bool | int | float | None')
+JsonValue = TypeAliasType("JsonValue", "list[JsonValue] | dict[str, JsonValue] | str | bool | int | float | None")
 ```
 
 ### Model subclasses, discriminated unions
@@ -260,14 +260,14 @@ class Main(BaseModel):
     model: Base
 
 
-m: Main = Main(model=Sub1(base_field=1, sub1_field='test'))
+m: Main = Main(model=Sub1(base_field=1, sub1_field="test"))
 ```
 
 This example works, but will not behave as expected when serializing `m`:
 
 ```python
 m.model_dump()
-#> {'model': {'base_field': 1}} -> sub1_field missing
+# > {'model': {'base_field': 1}} -> sub1_field missing
 ```
 
 This is because Pydantic serializes according to the declared type (`Base`), not the runtime subclass.
@@ -283,16 +283,16 @@ from pydantic import BaseModel, Field
 
 
 class Sub1(Base):
-    type: Literal['sub1']
+    type: Literal["sub1"]
     sub1_field: str
 
 
 class Sub2(Base):
-    type: Literal['sub2']
+    type: Literal["sub2"]
     sub2_field: bool
 
 
-Subs: TypeAlias = Annotated[Sub1 | Sub2, Field(discriminator='type')]
+Subs: TypeAlias = Annotated[Sub1 | Sub2, Field(discriminator="type")]
 
 
 class Main(BaseModel):
@@ -309,7 +309,7 @@ class Main[BaseT: Base](BaseModel):
     model: BaseT
 
 
-m: Main[Sub1] = Main[Sub1](model={'base_field': 1, 'sub1_field': 'test'})  # Will work
+m: Main[Sub1] = Main[Sub1](model={"base_field": 1, "sub1_field": "test"})  # Will work
 ```
 
 If neither discriminated unions nor generics fit, [polymorphic serialization](https://pydantic.dev/docs/validation/latest/concepts/serialization/#polymorphic-serialization) (in Pydantic >=2.13)

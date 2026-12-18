@@ -16,7 +16,7 @@ class TestBuildErrorResponse:
         assert error["message"]  # non-empty
 
     def test_message_from_registry(self) -> None:
-        result = build_error_response("TEMPLATE_NOT_FOUND")
+        result = build_error_response("FILE_NOT_FOUND")
         assert "nicht gefunden" in result["error"]["message"]
 
     def test_message_override(self) -> None:

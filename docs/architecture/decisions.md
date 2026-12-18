@@ -35,6 +35,8 @@ class StorageClient(ABC):
 
 # Two interchangeable implementations
 class FilesystemStorageClient(StorageClient): ...
+
+
 class S3StorageClient(StorageClient): ...
 
 
@@ -44,6 +46,7 @@ def get_storage_client() -> StorageClient:
     settings = get_storage_settings()
     if settings.STORAGE_BACKEND == StorageBackend.S3:
         from app.core.core_storage.s3 import S3StorageClient
+
         return S3StorageClient(settings)
     return FilesystemStorageClient(settings)
 ```

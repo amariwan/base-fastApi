@@ -1,6 +1,8 @@
-import re, glob, os
+import re
+from pathlib import Path
 
 REQUIRED = ["owner", "allowed_tools", "review_required", "disabled", "tests"]
+
 
 def parse_keys(fm):
     keys = set()
@@ -8,6 +10,7 @@ def parse_keys(fm):
         if ":" in line:
             keys.add(line.split(":", 1)[0].strip())
     return keys
+
 
 def default_tools(path, fm):
     # agents have tools: [...]
@@ -20,10 +23,24 @@ def default_tools(path, fm):
     if nm:
         name = nm.group(1).lower()
     text = (path + " " + name).lower()
-    exec_keywords = ["deploy", "migration", "quality", "storage", "auth", "execute", "run", "build", "flash", "debug", "alembic", "backend-quality"]
+    exec_keywords = [
+        "deploy",
+        "migration",
+        "quality",
+        "storage",
+        "auth",
+        "execute",
+        "run",
+        "build",
+        "flash",
+        "debug",
+        "alembic",
+        "backend-quality",
+    ]
     if any(k in text for k in exec_keywords):
         return "[read, search, edit, execute]"
     return "[read, search, edit]"
+
 
 def default_tests(path, fm):
     name = ""
@@ -41,12 +58,13 @@ def default_tests(path, fm):
         return '"just test"'
     return '"just test-unit"'
 
+
 files = []
-files += glob.glob(".agents/agents/*.agent.md")
-files += glob.glob(".agents/skills/*/SKILL.md")
+files += [str(path) for path in Path(".agents/agents").glob("*.agent.md")]
+files += [str(path) for path in Path(".agents/skills").glob("*/SKILL.md")]
 
 for f in files:
-    with open(f) as fh:
+    with Path(f).open() as fh:
         content = fh.read()
     if not content.startswith("---\n"):
         print("SKIP (no frontmatter):", f)
@@ -77,9 +95,9 @@ for f in files:
         print("OK (already complete):", f)
         continue
     new_fm = fm.rstrip("\n") + "\n" + "\n".join(additions) + "\n"
-    new_content = "---\n" + new_fm + "---\n" + content[end+5:]  # after closing ---\n
+    new_content = "---\n" + new_fm + "---\n" + content[end + 5 :]  # after closing ---\n
     # content[end+5:] skips "\n---\n" (5 chars? \n---\n =5) yes
-    with open(f, "w") as fh:
+    with Path(f).open("w") as fh:
         fh.write(new_content)
     print("UPDATED:", f, "->", additions)
 

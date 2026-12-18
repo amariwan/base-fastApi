@@ -67,7 +67,7 @@ exclude = ["alembic/versions"]
 "app/**/tests/**" = ["S101", "S106", "S105", "S107", "N803", "N806", "PLR0913"]
 "**/*_test.py" = ["S101", "S105", "S106", "S603", "N817", "PLR0913"]
 "scripts/**" = ["B904", "PLR0913", "S108", "S113", "PTH123"]
-"app/utils/development_helpers/create_fake_token.py" = ["S105"]
+"src/app/utils/development_helpers/create_fake_token.py" = ["S105"]
 "app/logging/**" = ["N999", "E501", "N815"]
 "app/schemas/**" = ["N815", "E501"]
 "app/models/**" = ["PLC0415", "E501"]
@@ -91,7 +91,8 @@ exclude = [
 
 [[tool.mypy.overrides]]
 module = [
-
+    "arq",
+    "arq.*",
 ]
 ignore_missing_imports = true
 disallow_untyped_defs = false

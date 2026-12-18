@@ -33,8 +33,8 @@ class TestGetError:
 
 class TestGetErrorOrDefault:
     def test_known_code(self) -> None:
-        entry = get_error_or_default("TEMPLATE_NOT_FOUND")
-        assert entry.code == "TEMPLATE_NOT_FOUND"
+        entry = get_error_or_default("FILE_NOT_FOUND")
+        assert entry.code == "FILE_NOT_FOUND"
         assert entry.http_status == 404
 
     def test_unknown_code_returns_default(self) -> None:

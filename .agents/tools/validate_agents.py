@@ -3,7 +3,6 @@
 
 from __future__ import annotations
 
-import glob
 import re
 import sys
 from pathlib import Path
@@ -14,8 +13,8 @@ TARGETS = [".agents/agents/*.agent.md", ".agents/skills/*/SKILL.md"]
 errors: list[str] = []
 
 for pattern in TARGETS:
-    for path in glob.glob(pattern):
-        text = Path(path).read_text()
+    for path in Path().glob(pattern):
+        text = path.read_text()
         if not text.startswith("---\n"):
             errors.append(f"{path}: missing opening frontmatter delimiter")
             continue
@@ -60,4 +59,4 @@ if errors:
         print(" -", e)
     sys.exit(1)
 
-print(f"AGENTS POLICY CHECK PASSED ({sum(len(glob.glob(p)) for p in TARGETS)} files validated)")
+print(f"AGENTS POLICY CHECK PASSED ({sum(1 for p in TARGETS for _ in Path().glob(p))} files validated)")

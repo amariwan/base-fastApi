@@ -70,6 +70,7 @@ For resource-level ownership, `core_auth.acl` provides Unix-style semantics:
 ```python
 from app.core.core_auth.acl import Perm, ResourceACL, require_acl_perm
 
+
 @router.delete("/{doc_id}", dependencies=[Depends(require_acl_perm(get_doc_acl, Perm.DELETE))])
 async def delete_document(doc_id: int) -> None: ...
 ```

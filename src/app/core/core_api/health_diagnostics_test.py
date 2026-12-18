@@ -1,7 +1,6 @@
 import asyncio
 
 import pytest
-
 from app.core.core_api.health_diagnostics import health_status, make_health_result, service_startup_states
 from app.core.core_api.schemas import HealthCheckResult
 from app.core.core_extensions.loader import RuntimeService, ServiceRegistration

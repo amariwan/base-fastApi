@@ -146,8 +146,7 @@ async def open_order_cache(app: object) -> object:
     return {"cache": "handle"}
 
 
-def close_order_cache(app: object, startup_result: object) -> None:
-    ...
+def close_order_cache(app: object, startup_result: object) -> None: ...
 
 
 def runtime_config() -> Mapping[str, object]:

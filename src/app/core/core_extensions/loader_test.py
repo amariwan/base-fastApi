@@ -1,6 +1,6 @@
 import asyncio
 from contextlib import suppress
-from typing import Any, cast
+from typing import Any
 
 import pytest
 from app.core.core_extensions.loader import (
@@ -19,7 +19,7 @@ def test_maybe_await_returns_task_without_awaiting() -> None:
         try:
             returned = await _maybe_await(task)
             assert returned is task
-            return cast(str, await cast(asyncio.Task[str], returned))
+            return await task
         finally:
             if not task.done():
                 task.cancel()

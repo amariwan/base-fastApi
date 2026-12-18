@@ -103,12 +103,12 @@ that mirrors the classic Unix inode model.
 
 ```python
 class Perm(Flag):
-    NONE   = 0   # no permissions
-    READ   = 1   # r
-    WRITE  = 2   # w
-    DELETE = 4   # x (repurposed for delete)
-    RW     = READ | WRITE
-    RWD    = READ | WRITE | DELETE
+    NONE = 0  # no permissions
+    READ = 1  # r
+    WRITE = 2  # w
+    DELETE = 4  # x (repurposed for delete)
+    RW = READ | WRITE
+    RWD = READ | WRITE | DELETE
 ```
 
 ### `groups` in JWT / UserClaims
@@ -146,16 +146,17 @@ resource = ResourceACL(
     other_perm=Perm.READ,
 )
 
-check_acl(user_alice,   resource, Perm.DELETE)  # True  — owner
-check_acl(user_bob,     resource, Perm.WRITE)   # True  — bob is in "editors"
-check_acl(user_charlie, resource, Perm.WRITE)   # False — other; only READ
-check_acl(user_charlie, resource, Perm.READ)    # True
+check_acl(user_alice, resource, Perm.DELETE)  # True  — owner
+check_acl(user_bob, resource, Perm.WRITE)  # True  — bob is in "editors"
+check_acl(user_charlie, resource, Perm.WRITE)  # False — other; only READ
+check_acl(user_charlie, resource, Perm.READ)  # True
 ```
 
 ### `require_acl_perm` — FastAPI dependency
 
 ```python
 from app.core.core_auth.acl import Perm, ResourceACL, require_acl_perm
+
 
 def get_doc_acl(doc_id: int, db: AsyncSession = Depends(get_db)) -> ResourceACL:
     doc = db.get(Document, doc_id)
@@ -167,17 +168,17 @@ def get_doc_acl(doc_id: int, db: AsyncSession = Depends(get_db)) -> ResourceACL:
         other_perm=Perm.READ,
     )
 
+
 @router.put("/{doc_id}")
 async def update_doc(
     user: UserClaims = Depends(require_acl_perm(get_doc_acl, Perm.WRITE)),
-):
-    ...
+): ...
+
 
 @router.delete("/{doc_id}")
 async def delete_doc(
     user: UserClaims = Depends(require_acl_perm(get_doc_acl, Perm.DELETE)),
-):
-    ...
+): ...
 ```
 
 ### Combining RBAC + ACL
@@ -188,10 +189,9 @@ Use both guards together when a route needs a **global** role requirement
 ```python
 @router.delete("/{doc_id}")
 async def delete_doc(
-    _rbac: UserClaims = Depends(require_admin),                          # must be admin
-    user:  UserClaims = Depends(require_acl_perm(get_doc_acl, Perm.DELETE)),  # must own/have delete perm
-):
-    ...
+    _rbac: UserClaims = Depends(require_admin),  # must be admin
+    user: UserClaims = Depends(require_acl_perm(get_doc_acl, Perm.DELETE)),  # must own/have delete perm
+): ...
 ```
 
 ### Custom guard with ACL
@@ -359,19 +359,19 @@ from app.core.core_auth import UserClaims, require_write, require_admin
 
 router = APIRouter(prefix="/resource")
 
+
 @router.post("/")
 async def create_resource(
     payload: CreateResourceInput,
     user: UserClaims = Depends(require_write),
-):
-    ...
+): ...
+
 
 @router.delete("/{id}")
 async def delete_resource(
     id: int,
     user: UserClaims = Depends(require_admin),
-):
-    ...
+): ...
 ```
 
 **Custom role guard:**
@@ -385,9 +385,9 @@ require_legal_or_admin = require_roles(
     detail="Requires legal or admin role",
 )
 
+
 @router.get("/sensitive")
-async def sensitive_data(user: UserClaims = Depends(require_legal_or_admin)):
-    ...
+async def sensitive_data(user: UserClaims = Depends(require_legal_or_admin)): ...
 ```
 
 **Read a claim without failing the request:**
@@ -395,9 +395,9 @@ async def sensitive_data(user: UserClaims = Depends(require_legal_or_admin)):
 ```python
 from app.core.core_auth.deps import get_value_from_jwt, Credentials
 
+
 @router.get("/info")
-async def info(locale: str | None = Depends(lambda c: get_value_from_jwt("locale", c))):
-    ...
+async def info(locale: str | None = Depends(lambda c: get_value_from_jwt("locale", c))): ...
 ```
 
 ## Testing Tips

@@ -9,6 +9,7 @@ from typing import Annotated
 
 oauth2_scheme = OAuth2PasswordBearer(tokenUrl="auth/token")
 
+
 @router.post("/token")
 async def login(
     db: DB,
@@ -36,11 +37,14 @@ from passlib.context import CryptContext
 
 pwd_context = CryptContext(schemes=["bcrypt"], deprecated="auto")
 
+
 def verify_password(plain: str, hashed: str) -> bool:
     return pwd_context.verify(plain, hashed)
 
+
 def hash_password(password: str) -> str:
     return pwd_context.hash(password)
+
 
 def create_access_token(
     sub: str,
@@ -52,6 +56,7 @@ def create_access_token(
         settings.SECRET_KEY,
         algorithm="HS256",
     )
+
 
 def create_refresh_token(sub: str) -> str:
     expire = datetime.now(UTC) + timedelta(days=7)
@@ -87,6 +92,7 @@ async def get_current_user(
         raise credentials_exception
     return user
 
+
 CurrentUser = Annotated[User, Depends(get_current_user)]
 ```
 
@@ -95,10 +101,12 @@ CurrentUser = Annotated[User, Depends(get_current_user)]
 ```python
 from enum import Enum
 
+
 class UserRole(str, Enum):
     USER = "user"
     ADMIN = "admin"
     MODERATOR = "moderator"
+
 
 def require_roles(*roles: UserRole):
     async def role_checker(current_user: CurrentUser) -> User:
@@ -108,15 +116,16 @@ def require_roles(*roles: UserRole):
                 f"Required roles: {[r.value for r in roles]}",
             )
         return current_user
+
     return role_checker
+
 
 # Usage
 @router.delete("/{id}")
 async def delete_user(
     user_id: int,
     admin: Annotated[User, Depends(require_roles(UserRole.ADMIN))],
-) -> None:
-    ...
+) -> None: ...
 ```
 
 ## Refresh Token

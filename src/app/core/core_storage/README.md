@@ -21,6 +21,7 @@ from app.core.core_storage import StorageDep
 
 router = APIRouter()
 
+
 @router.post("/upload")
 def upload(storage: StorageDep, file: UploadFile = File(...)):
     data = file.file.read()

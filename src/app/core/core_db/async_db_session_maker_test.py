@@ -3,9 +3,8 @@ import contextlib
 from collections.abc import AsyncGenerator
 from typing import Protocol
 
-from pytest import MonkeyPatch
-
 from app.core.core_db.async_db_session_maker import ensure_db_schema
+from pytest import MonkeyPatch
 
 
 class RunSyncFn(Protocol):

@@ -118,8 +118,8 @@ from myapp.models import Base
 config = context.config
 
 # Override sqlalchemy.url from environment
-db_url = os.getenv('DATABASE_URL', 'postgresql://localhost/support_dev')
-config.set_main_option('sqlalchemy.url', db_url)
+db_url = os.getenv("DATABASE_URL", "postgresql://localhost/support_dev")
+config.set_main_option("sqlalchemy.url", db_url)
 
 # Set up target metadata for autogenerate
 target_metadata = Base.metadata
@@ -150,26 +150,26 @@ from alembic import op
 import sqlalchemy as sa
 
 # revision identifiers
-revision = 'abc123'
-down_revision = 'def456'
+revision = "abc123"
+down_revision = "def456"
 branch_labels = None
 depends_on = None
 
+
 def upgrade() -> None:
     # Add priority column to tickets table
-    op.add_column('tickets',
-        sa.Column('priority', sa.String(20), nullable=True, server_default='normal')
-    )
+    op.add_column("tickets", sa.Column("priority", sa.String(20), nullable=True, server_default="normal"))
 
     # Create index for performance
-    op.create_index('ix_tickets_priority', 'tickets', ['priority'])
+    op.create_index("ix_tickets_priority", "tickets", ["priority"])
+
 
 def downgrade() -> None:
     # Remove index first
-    op.drop_index('ix_tickets_priority', 'tickets')
+    op.drop_index("ix_tickets_priority", "tickets")
 
     # Remove column
-    op.drop_column('tickets', 'priority')
+    op.drop_column("tickets", "priority")
 ```
 
 ### Autogenerate Migrations
@@ -200,30 +200,32 @@ Create Date: 2025-01-15 11:00:00.000000
 from alembic import op
 import sqlalchemy as sa
 
-revision = 'xyz789'
-down_revision = 'abc123'
+revision = "xyz789"
+down_revision = "abc123"
 branch_labels = None
 depends_on = None
+
 
 def upgrade() -> None:
     # Auto-generated - review before running!
     op.create_table(
-        'customer_satisfaction',
-        sa.Column('id', sa.Integer(), nullable=False),
-        sa.Column('ticket_id', sa.Integer(), nullable=False),
-        sa.Column('rating', sa.Integer(), nullable=False),
-        sa.Column('feedback', sa.Text(), nullable=True),
-        sa.Column('created_at', sa.DateTime(), nullable=False),
-        sa.ForeignKeyConstraint(['ticket_id'], ['tickets.id'], ondelete='CASCADE'),
-        sa.PrimaryKeyConstraint('id')
+        "customer_satisfaction",
+        sa.Column("id", sa.Integer(), nullable=False),
+        sa.Column("ticket_id", sa.Integer(), nullable=False),
+        sa.Column("rating", sa.Integer(), nullable=False),
+        sa.Column("feedback", sa.Text(), nullable=True),
+        sa.Column("created_at", sa.DateTime(), nullable=False),
+        sa.ForeignKeyConstraint(["ticket_id"], ["tickets.id"], ondelete="CASCADE"),
+        sa.PrimaryKeyConstraint("id"),
     )
-    op.create_index('ix_satisfaction_ticket_id', 'customer_satisfaction', ['ticket_id'])
-    op.create_index('ix_satisfaction_created_at', 'customer_satisfaction', ['created_at'])
+    op.create_index("ix_satisfaction_ticket_id", "customer_satisfaction", ["ticket_id"])
+    op.create_index("ix_satisfaction_created_at", "customer_satisfaction", ["created_at"])
+
 
 def downgrade() -> None:
-    op.drop_index('ix_satisfaction_created_at', 'customer_satisfaction')
-    op.drop_index('ix_satisfaction_ticket_id', 'customer_satisfaction')
-    op.drop_table('customer_satisfaction')
+    op.drop_index("ix_satisfaction_created_at", "customer_satisfaction")
+    op.drop_index("ix_satisfaction_ticket_id", "customer_satisfaction")
+    op.drop_table("customer_satisfaction")
 ```
 
 ## Data Migrations
@@ -244,76 +246,60 @@ from alembic import op
 import sqlalchemy as sa
 from sqlalchemy.sql import table, column
 
-revision = 'data001'
-down_revision = 'xyz789'
+revision = "data001"
+down_revision = "xyz789"
+
 
 def upgrade() -> None:
     # Create new status column
-    op.add_column('tickets',
-        sa.Column('status_new', sa.String(50), nullable=True)
-    )
+    op.add_column("tickets", sa.Column("status_new", sa.String(50), nullable=True))
 
     # Migrate data using bulk update
-    tickets = table('tickets',
-        column('status', sa.String),
-        column('status_new', sa.String)
-    )
+    tickets = table("tickets", column("status", sa.String), column("status_new", sa.String))
 
     # Map old statuses to new ones
     status_mapping = {
-        'open': 'OPEN',
-        'in_progress': 'IN_PROGRESS',
-        'pending': 'WAITING_ON_CUSTOMER',
-        'resolved': 'RESOLVED',
-        'closed': 'CLOSED'
+        "open": "OPEN",
+        "in_progress": "IN_PROGRESS",
+        "pending": "WAITING_ON_CUSTOMER",
+        "resolved": "RESOLVED",
+        "closed": "CLOSED",
     }
 
     connection = op.get_bind()
     for old_status, new_status in status_mapping.items():
-        connection.execute(
-            tickets.update().where(
-                tickets.c.status == old_status
-            ).values(status_new=new_status)
-        )
+        connection.execute(tickets.update().where(tickets.c.status == old_status).values(status_new=new_status))
 
     # Make new column non-nullable now that data is migrated
-    op.alter_column('tickets', 'status_new', nullable=False)
+    op.alter_column("tickets", "status_new", nullable=False)
 
     # Drop old column and rename new one
-    op.drop_column('tickets', 'status')
-    op.alter_column('tickets', 'status_new', new_column_name='status')
+    op.drop_column("tickets", "status")
+    op.alter_column("tickets", "status_new", new_column_name="status")
+
 
 def downgrade() -> None:
     # Reverse the migration
-    op.add_column('tickets',
-        sa.Column('status_old', sa.String(50), nullable=True)
-    )
+    op.add_column("tickets", sa.Column("status_old", sa.String(50), nullable=True))
 
-    tickets = table('tickets',
-        column('status', sa.String),
-        column('status_old', sa.String)
-    )
+    tickets = table("tickets", column("status", sa.String), column("status_old", sa.String))
 
     # Reverse mapping
     reverse_mapping = {
-        'OPEN': 'open',
-        'IN_PROGRESS': 'in_progress',
-        'WAITING_ON_CUSTOMER': 'pending',
-        'RESOLVED': 'resolved',
-        'CLOSED': 'closed'
+        "OPEN": "open",
+        "IN_PROGRESS": "in_progress",
+        "WAITING_ON_CUSTOMER": "pending",
+        "RESOLVED": "resolved",
+        "CLOSED": "closed",
     }
 
     connection = op.get_bind()
     for new_status, old_status in reverse_mapping.items():
-        connection.execute(
-            tickets.update().where(
-                tickets.c.status == new_status
-            ).values(status_old=old_status)
-        )
+        connection.execute(tickets.update().where(tickets.c.status == new_status).values(status_old=old_status))
 
-    op.alter_column('tickets', 'status_old', nullable=False)
-    op.drop_column('tickets', 'status')
-    op.alter_column('tickets', 'status_old', new_column_name='status')
+    op.alter_column("tickets", "status_old", nullable=False)
+    op.drop_column("tickets", "status")
+    op.alter_column("tickets", "status_old", new_column_name="status")
 ```
 
 ### Large Data Migrations with Batching
@@ -332,21 +318,21 @@ from alembic import op
 import sqlalchemy as sa
 from sqlalchemy.sql import table, column, select
 
-revision = 'data002'
-down_revision = 'data001'
+revision = "data002"
+down_revision = "data001"
+
 
 def upgrade() -> None:
     # Add new column
-    op.add_column('tickets',
-        sa.Column('resolution_time_seconds', sa.Integer(), nullable=True)
-    )
+    op.add_column("tickets", sa.Column("resolution_time_seconds", sa.Integer(), nullable=True))
 
     connection = op.get_bind()
-    tickets = table('tickets',
-        column('id', sa.Integer),
-        column('created_at', sa.DateTime),
-        column('resolved_at', sa.DateTime),
-        column('resolution_time_seconds', sa.Integer)
+    tickets = table(
+        "tickets",
+        column("id", sa.Integer),
+        column("created_at", sa.DateTime),
+        column("resolved_at", sa.DateTime),
+        column("resolution_time_seconds", sa.Integer),
     )
 
     # Process in batches to avoid memory issues
@@ -356,16 +342,10 @@ def upgrade() -> None:
     while True:
         # Get batch of tickets that need processing
         batch = connection.execute(
-            select(
-                tickets.c.id,
-                tickets.c.created_at,
-                tickets.c.resolved_at
-            ).where(
-                sa.and_(
-                    tickets.c.resolved_at.isnot(None),
-                    tickets.c.resolution_time_seconds.is_(None)
-                )
-            ).limit(batch_size).offset(offset)
+            select(tickets.c.id, tickets.c.created_at, tickets.c.resolved_at)
+            .where(sa.and_(tickets.c.resolved_at.isnot(None), tickets.c.resolution_time_seconds.is_(None)))
+            .limit(batch_size)
+            .offset(offset)
         ).fetchall()
 
         if not batch:
@@ -376,19 +356,17 @@ def upgrade() -> None:
             if row.resolved_at and row.created_at:
                 resolution_time = (row.resolved_at - row.created_at).total_seconds()
                 connection.execute(
-                    tickets.update().where(
-                        tickets.c.id == row.id
-                    ).values(resolution_time_seconds=int(resolution_time))
+                    tickets.update().where(tickets.c.id == row.id).values(resolution_time_seconds=int(resolution_time))
                 )
 
         offset += batch_size
 
     # Now make column non-nullable for future rows
-    op.alter_column('tickets', 'resolution_time_seconds',
-        nullable=False, server_default='0')
+    op.alter_column("tickets", "resolution_time_seconds", nullable=False, server_default="0")
+
 
 def downgrade() -> None:
-    op.drop_column('tickets', 'resolution_time_seconds')
+    op.drop_column("tickets", "resolution_time_seconds")
 ```
 
 ## Running Migrations
@@ -519,15 +497,17 @@ Create Date: 2025-01-15 14:00:00.000000
 from alembic import op
 import sqlalchemy as sa
 
-revision = 'merge001'
-down_revision = ('ghi789', 'rep002')  # Multiple parents
+revision = "merge001"
+down_revision = ("ghi789", "rep002")  # Multiple parents
 branch_labels = None
 depends_on = None
+
 
 def upgrade() -> None:
     # Usually empty for simple merges
     # Add code if you need to reconcile conflicting changes
     pass
+
 
 def downgrade() -> None:
     pass
@@ -556,23 +536,20 @@ from alembic.config import Config
 from sqlalchemy import create_engine, inspect
 from sqlalchemy.orm import sessionmaker
 
+
 @pytest.fixture
 def alembic_config():
     """Provide Alembic configuration for testing"""
     config = Config("alembic.ini")
-    config.set_main_option(
-        "sqlalchemy.url",
-        "postgresql://localhost/support_test"
-    )
+    config.set_main_option("sqlalchemy.url", "postgresql://localhost/support_test")
     return config
+
 
 @pytest.fixture
 def test_db(alembic_config):
     """Create test database and apply migrations"""
     # Create engine
-    engine = create_engine(
-        alembic_config.get_main_option("sqlalchemy.url")
-    )
+    engine = create_engine(alembic_config.get_main_option("sqlalchemy.url"))
 
     # Run migrations to head
     command.upgrade(alembic_config, "head")
@@ -583,29 +560,32 @@ def test_db(alembic_config):
     command.downgrade(alembic_config, "base")
     engine.dispose()
 
+
 def test_migration_creates_tickets_table(test_db):
     """Test that migrations create expected tables"""
     inspector = inspect(test_db)
     tables = inspector.get_table_names()
 
-    assert 'tickets' in tables
-    assert 'users' in tables
-    assert 'customer_satisfaction' in tables
+    assert "tickets" in tables
+    assert "users" in tables
+    assert "customer_satisfaction" in tables
+
 
 def test_tickets_table_structure(test_db):
     """Test ticket table has correct columns"""
     inspector = inspect(test_db)
-    columns = {col['name']: col for col in inspector.get_columns('tickets')}
+    columns = {col["name"]: col for col in inspector.get_columns("tickets")}
 
-    assert 'id' in columns
-    assert 'priority' in columns
-    assert 'status' in columns
-    assert 'created_at' in columns
-    assert 'resolution_time_seconds' in columns
+    assert "id" in columns
+    assert "priority" in columns
+    assert "status" in columns
+    assert "created_at" in columns
+    assert "resolution_time_seconds" in columns
 
     # Check column types
-    assert columns['priority']['type'].python_type == str
-    assert columns['status']['type'].python_type == str
+    assert columns["priority"]["type"].python_type == str
+    assert columns["status"]["type"].python_type == str
+
 
 def test_migration_upgrade_downgrade_cycle(alembic_config):
     """Test that upgrade -> downgrade -> upgrade works"""
@@ -623,6 +603,7 @@ def test_migration_upgrade_downgrade_cycle(alembic_config):
 
     # Should complete without errors
 
+
 def test_data_migration_preserves_data(test_db):
     """Test that data migrations don't lose data"""
     from sqlalchemy.orm import sessionmaker
@@ -632,11 +613,7 @@ def test_data_migration_preserves_data(test_db):
     session = Session()
 
     # Insert test data
-    ticket = Ticket(
-        title="Test ticket",
-        status="OPEN",
-        priority="high"
-    )
+    ticket = Ticket(title="Test ticket", status="OPEN", priority="high")
     session.add(ticket)
     session.commit()
     ticket_id = ticket.id
@@ -664,6 +641,7 @@ from alembic.config import Config
 from alembic.script import ScriptDirectory
 from alembic.runtime.migration import MigrationContext
 
+
 def test_no_pending_migrations(alembic_config, test_db):
     """Ensure all migrations are applied in test environment"""
     script = ScriptDirectory.from_config(alembic_config)
@@ -673,8 +651,10 @@ def test_no_pending_migrations(alembic_config, test_db):
         current_heads = set(context.get_current_heads())
         script_heads = set(script.get_heads())
 
-        assert current_heads == script_heads, \
+        assert current_heads == script_heads, (
             f"Database has pending migrations. Current: {current_heads}, Expected: {script_heads}"
+        )
+
 
 def test_migration_order_is_valid(alembic_config):
     """Verify migration chain has no gaps or conflicts"""
@@ -692,6 +672,7 @@ def test_migration_order_is_valid(alembic_config):
                     assert script.get_revision(down_rev) is not None
             else:
                 assert script.get_revision(revision.down_revision) is not None
+
 
 def test_check_command_detects_drift(alembic_config, test_db):
     """Test that check command detects schema drift"""
@@ -713,6 +694,7 @@ import time
 import pytest
 from alembic import command
 
+
 def test_migration_completes_within_time_limit(alembic_config):
     """Ensure migrations complete within acceptable time"""
     # Downgrade to base
@@ -726,6 +708,7 @@ def test_migration_completes_within_time_limit(alembic_config):
     # Assert completes within 60 seconds
     assert duration < 60, f"Migration took {duration}s, exceeds 60s limit"
 
+
 @pytest.mark.slow
 def test_data_migration_with_large_dataset(alembic_config, test_db):
     """Test data migration performance with realistic data volume"""
@@ -736,14 +719,7 @@ def test_data_migration_with_large_dataset(alembic_config, test_db):
     session = Session()
 
     # Create 10,000 test tickets
-    tickets = [
-        Ticket(
-            title=f"Test ticket {i}",
-            status="OPEN",
-            priority="normal"
-        )
-        for i in range(10000)
-    ]
+    tickets = [Ticket(title=f"Test ticket {i}", status="OPEN", priority="normal") for i in range(10000)]
     session.bulk_save_objects(tickets)
     session.commit()
     session.close()
@@ -975,14 +951,14 @@ For critical support systems that can't go offline:
 Revision ID: zd001
 """
 
+
 def upgrade() -> None:
     # Add new column as nullable
-    op.add_column('tickets',
-        sa.Column('new_field', sa.String(100), nullable=True)
-    )
+    op.add_column("tickets", sa.Column("new_field", sa.String(100), nullable=True))
+
 
 def downgrade() -> None:
-    op.drop_column('tickets', 'new_field')
+    op.drop_column("tickets", "new_field")
 ```
 
 **Phase 2: Data Migration (Background)**
@@ -991,6 +967,7 @@ def downgrade() -> None:
 
 Revision ID: zd002
 """
+
 
 def upgrade() -> None:
     # Update in small batches during low-traffic periods
@@ -1011,7 +988,9 @@ def upgrade() -> None:
 
         # Small delay to reduce database load
         import time
+
         time.sleep(0.1)
+
 
 def downgrade() -> None:
     connection = op.get_bind()
@@ -1025,18 +1004,14 @@ def downgrade() -> None:
 Revision ID: zd003
 """
 
+
 def upgrade() -> None:
     # Now that all rows have values, make it non-nullable
-    op.alter_column('tickets', 'new_field',
-        nullable=False,
-        server_default='default_value'
-    )
+    op.alter_column("tickets", "new_field", nullable=False, server_default="default_value")
+
 
 def downgrade() -> None:
-    op.alter_column('tickets', 'new_field',
-        nullable=True,
-        server_default=None
-    )
+    op.alter_column("tickets", "new_field", nullable=True, server_default=None)
 ```
 
 **Phase 4: Remove Old Column (Optional)**
@@ -1046,13 +1021,13 @@ def downgrade() -> None:
 Revision ID: zd004
 """
 
+
 def upgrade() -> None:
-    op.drop_column('tickets', 'old_field')
+    op.drop_column("tickets", "old_field")
+
 
 def downgrade() -> None:
-    op.add_column('tickets',
-        sa.Column('old_field', sa.String(100), nullable=True)
-    )
+    op.add_column("tickets", sa.Column("old_field", sa.String(100), nullable=True))
 ```
 
 ### Handling Migration Failures
@@ -1063,14 +1038,15 @@ def downgrade() -> None:
 from alembic import context
 import logging
 
-logger = logging.getLogger('alembic.env')
+logger = logging.getLogger("alembic.env")
+
 
 def run_migrations_online():
     """Run migrations in 'online' mode with error handling"""
 
     connectable = engine_from_config(
         config.get_section(config.config_ini_section),
-        prefix='sqlalchemy.',
+        prefix="sqlalchemy.",
         poolclass=pool.NullPool,
     )
 
@@ -1080,7 +1056,7 @@ def run_migrations_online():
             target_metadata=target_metadata,
             transaction_per_migration=True,  # Rollback individual migrations
             compare_type=True,
-            compare_server_default=True
+            compare_server_default=True,
         )
 
         try:
@@ -1143,32 +1119,27 @@ For systems with separate databases (e.g., main DB + analytics):
 ```python
 # alembic/env.py for multiple databases
 
+
 def run_migrations_online():
     """Run migrations for multiple databases"""
 
     # Configuration for each database
     engines = {
-        'main': {
-            'url': os.getenv('MAIN_DB_URL'),
-            'target_metadata': main_metadata
-        },
-        'analytics': {
-            'url': os.getenv('ANALYTICS_DB_URL'),
-            'target_metadata': analytics_metadata
-        }
+        "main": {"url": os.getenv("MAIN_DB_URL"), "target_metadata": main_metadata},
+        "analytics": {"url": os.getenv("ANALYTICS_DB_URL"), "target_metadata": analytics_metadata},
     }
 
     for name, config in engines.items():
         logger.info(f"Running migrations for {name} database")
 
-        engine = create_engine(config['url'])
+        engine = create_engine(config["url"])
 
         with engine.connect() as connection:
             context.configure(
                 connection=connection,
-                target_metadata=config['target_metadata'],
+                target_metadata=config["target_metadata"],
                 upgrade_token=f"{name}_upgrade",
-                downgrade_token=f"{name}_downgrade"
+                downgrade_token=f"{name}_downgrade",
             )
 
             with context.begin_transaction():

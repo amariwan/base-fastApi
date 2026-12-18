@@ -18,6 +18,7 @@ async_session = async_sessionmaker(
     expire_on_commit=False,
 )
 
+
 class Base(DeclarativeBase):
     pass
 ```
@@ -28,6 +29,7 @@ class Base(DeclarativeBase):
 from sqlalchemy.orm import Mapped, mapped_column, relationship
 from sqlalchemy import String, ForeignKey, DateTime, func
 from datetime import datetime
+
 
 class User(Base):
     __tablename__ = "users"
@@ -41,6 +43,7 @@ class User(Base):
 
     # Relationships
     posts: Mapped[list["Post"]] = relationship(back_populates="author", lazy="selectin")
+
 
 class Post(Base):
     __tablename__ = "posts"
@@ -59,6 +62,7 @@ class Post(Base):
 from typing import AsyncGenerator
 from fastapi import Depends
 
+
 async def get_db() -> AsyncGenerator[AsyncSession, None]:
     async with async_session() as session:
         try:
@@ -67,6 +71,7 @@ async def get_db() -> AsyncGenerator[AsyncSession, None]:
         except Exception:
             await session.rollback()
             raise
+
 
 # Type alias for injection
 DB = Annotated[AsyncSession, Depends(get_db)]
@@ -78,21 +83,21 @@ DB = Annotated[AsyncSession, Depends(get_db)]
 from sqlalchemy import select, update, delete
 from sqlalchemy.orm import selectinload
 
+
 async def get_user(db: AsyncSession, user_id: int) -> User | None:
     result = await db.execute(select(User).where(User.id == user_id))
     return result.scalar_one_or_none()
 
+
 async def get_user_with_posts(db: AsyncSession, user_id: int) -> User | None:
-    result = await db.execute(
-        select(User)
-        .options(selectinload(User.posts))
-        .where(User.id == user_id)
-    )
+    result = await db.execute(select(User).options(selectinload(User.posts)).where(User.id == user_id))
     return result.scalar_one_or_none()
+
 
 async def get_users(db: AsyncSession, skip: int = 0, limit: int = 100) -> list[User]:
     result = await db.execute(select(User).offset(skip).limit(limit))
     return list(result.scalars().all())
+
 
 async def create_user(db: AsyncSession, user_in: UserCreate) -> User:
     user = User(**user_in.model_dump())
@@ -101,13 +106,11 @@ async def create_user(db: AsyncSession, user_in: UserCreate) -> User:
     await db.refresh(user)
     return user
 
+
 async def update_user(db: AsyncSession, user_id: int, user_in: UserUpdate) -> User:
-    await db.execute(
-        update(User)
-        .where(User.id == user_id)
-        .values(**user_in.model_dump(exclude_unset=True))
-    )
+    await db.execute(update(User).where(User.id == user_id).values(**user_in.model_dump(exclude_unset=True)))
     return await get_user(db, user_id)
+
 
 async def delete_user(db: AsyncSession, user_id: int) -> bool:
     result = await db.execute(delete(User).where(User.id == user_id))
@@ -120,6 +123,7 @@ async def delete_user(db: AsyncSession, user_id: int) -> bool:
 from contextlib import asynccontextmanager
 from fastapi import FastAPI
 
+
 @asynccontextmanager
 async def lifespan(app: FastAPI):
     # Startup
@@ -128,6 +132,7 @@ async def lifespan(app: FastAPI):
     yield
     # Shutdown
     await engine.dispose()
+
 
 app = FastAPI(lifespan=lifespan)
 ```

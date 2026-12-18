@@ -73,11 +73,8 @@ from myapp.models import Base
 config = context.config
 
 # Override database URL from environment
-database_url = os.getenv(
-    'DATABASE_URL',
-    'postgresql://localhost/support_dev'
-)
-config.set_main_option('sqlalchemy.url', database_url)
+database_url = os.getenv("DATABASE_URL", "postgresql://localhost/support_dev")
+config.set_main_option("sqlalchemy.url", database_url)
 
 # Set target metadata for autogenerate
 target_metadata = Base.metadata
@@ -105,32 +102,34 @@ Create Date: 2025-01-15 10:00:00.000000
 from alembic import op
 import sqlalchemy as sa
 
-revision = 'abc123'
+revision = "abc123"
 down_revision = None
 branch_labels = None
 depends_on = None
 
+
 def upgrade() -> None:
     # Create tickets table
     op.create_table(
-        'tickets',
-        sa.Column('id', sa.Integer(), primary_key=True),
-        sa.Column('title', sa.String(200), nullable=False),
-        sa.Column('description', sa.Text(), nullable=True),
-        sa.Column('status', sa.String(50), nullable=False, server_default='open'),
-        sa.Column('priority', sa.String(20), nullable=False, server_default='normal'),
-        sa.Column('created_at', sa.DateTime(), nullable=False),
-        sa.Column('updated_at', sa.DateTime(), nullable=False),
+        "tickets",
+        sa.Column("id", sa.Integer(), primary_key=True),
+        sa.Column("title", sa.String(200), nullable=False),
+        sa.Column("description", sa.Text(), nullable=True),
+        sa.Column("status", sa.String(50), nullable=False, server_default="open"),
+        sa.Column("priority", sa.String(20), nullable=False, server_default="normal"),
+        sa.Column("created_at", sa.DateTime(), nullable=False),
+        sa.Column("updated_at", sa.DateTime(), nullable=False),
     )
 
     # Create indexes for common queries
-    op.create_index('ix_tickets_status', 'tickets', ['status'])
-    op.create_index('ix_tickets_created_at', 'tickets', ['created_at'])
+    op.create_index("ix_tickets_status", "tickets", ["status"])
+    op.create_index("ix_tickets_created_at", "tickets", ["created_at"])
+
 
 def downgrade() -> None:
-    op.drop_index('ix_tickets_created_at', 'tickets')
-    op.drop_index('ix_tickets_status', 'tickets')
-    op.drop_table('tickets')
+    op.drop_index("ix_tickets_created_at", "tickets")
+    op.drop_index("ix_tickets_status", "tickets")
+    op.drop_table("tickets")
 ```
 
 **Option 2: Autogenerate Migration**
@@ -145,14 +144,15 @@ from datetime import datetime
 
 Base = declarative_base()
 
+
 class Ticket(Base):
-    __tablename__ = 'tickets'
+    __tablename__ = "tickets"
 
     id = Column(Integer, primary_key=True)
     title = Column(String(200), nullable=False)
     description = Column(Text)
-    status = Column(String(50), nullable=False, default='open')
-    priority = Column(String(20), nullable=False, default='normal')
+    status = Column(String(50), nullable=False, default="open")
+    priority = Column(String(20), nullable=False, default="normal")
     created_at = Column(DateTime, nullable=False, default=datetime.utcnow)
     updated_at = Column(DateTime, nullable=False, default=datetime.utcnow, onupdate=datetime.utcnow)
 ```
@@ -202,12 +202,11 @@ alembic revision -m "add satisfaction rating to tickets"
 
 ```python
 def upgrade() -> None:
-    op.add_column('tickets',
-        sa.Column('satisfaction_rating', sa.Integer(), nullable=True)
-    )
+    op.add_column("tickets", sa.Column("satisfaction_rating", sa.Integer(), nullable=True))
+
 
 def downgrade() -> None:
-    op.drop_column('tickets', 'satisfaction_rating')
+    op.drop_column("tickets", "satisfaction_rating")
 ```
 
 ### 2. Data Migrations
@@ -224,27 +223,21 @@ Revises: abc123
 from alembic import op
 from sqlalchemy.sql import table, column
 
+
 def upgrade() -> None:
     # Map old priority values to new ones
-    tickets = table('tickets', column('priority', sa.String))
+    tickets = table("tickets", column("priority", sa.String))
 
     connection = op.get_bind()
-    connection.execute(
-        tickets.update().where(
-            tickets.c.priority == 'high'
-        ).values(priority='urgent')
-    )
+    connection.execute(tickets.update().where(tickets.c.priority == "high").values(priority="urgent"))
+
 
 def downgrade() -> None:
     # Reverse the mapping
-    tickets = table('tickets', column('priority', sa.String))
+    tickets = table("tickets", column("priority", sa.String))
 
     connection = op.get_bind()
-    connection.execute(
-        tickets.update().where(
-            tickets.c.priority == 'urgent'
-        ).values(priority='high')
-    )
+    connection.execute(tickets.update().where(tickets.c.priority == "urgent").values(priority="high"))
 ```
 
 ### 3. Rollback Capabilities
@@ -291,6 +284,7 @@ import pytest
 from alembic import command
 from alembic.config import Config
 
+
 def test_migration_upgrade_downgrade():
     config = Config("alembic.ini")
     config.set_main_option("sqlalchemy.url", "postgresql://localhost/test_db")
@@ -316,29 +310,21 @@ alembic revision -m "add user assignment to tickets"
 ```python
 def upgrade() -> None:
     # Add user_id column
-    op.add_column('tickets',
-        sa.Column('assigned_user_id', sa.Integer(), nullable=True)
-    )
+    op.add_column("tickets", sa.Column("assigned_user_id", sa.Integer(), nullable=True))
 
     # Create foreign key to users table
     op.create_foreign_key(
-        'fk_tickets_assigned_user',
-        'tickets', 'users',
-        ['assigned_user_id'], ['id'],
-        ondelete='SET NULL'
+        "fk_tickets_assigned_user", "tickets", "users", ["assigned_user_id"], ["id"], ondelete="SET NULL"
     )
 
     # Add index for performance
-    op.create_index(
-        'ix_tickets_assigned_user_id',
-        'tickets',
-        ['assigned_user_id']
-    )
+    op.create_index("ix_tickets_assigned_user_id", "tickets", ["assigned_user_id"])
+
 
 def downgrade() -> None:
-    op.drop_index('ix_tickets_assigned_user_id', 'tickets')
-    op.drop_constraint('fk_tickets_assigned_user', 'tickets', type_='foreignkey')
-    op.drop_column('tickets', 'assigned_user_id')
+    op.drop_index("ix_tickets_assigned_user_id", "tickets")
+    op.drop_constraint("fk_tickets_assigned_user", "tickets", type_="foreignkey")
+    op.drop_column("tickets", "assigned_user_id")
 ```
 
 ### Use Case 2: Tracking Ticket Resolution Time
@@ -350,18 +336,15 @@ alembic revision --autogenerate -m "add resolution tracking"
 ```python
 def upgrade() -> None:
     # Add resolved_at timestamp
-    op.add_column('tickets',
-        sa.Column('resolved_at', sa.DateTime(), nullable=True)
-    )
+    op.add_column("tickets", sa.Column("resolved_at", sa.DateTime(), nullable=True))
 
     # Add computed resolution time in seconds
-    op.add_column('tickets',
-        sa.Column('resolution_time_seconds', sa.Integer(), nullable=True)
-    )
+    op.add_column("tickets", sa.Column("resolution_time_seconds", sa.Integer(), nullable=True))
+
 
 def downgrade() -> None:
-    op.drop_column('tickets', 'resolution_time_seconds')
-    op.drop_column('tickets', 'resolved_at')
+    op.drop_column("tickets", "resolution_time_seconds")
+    op.drop_column("tickets", "resolved_at")
 ```
 
 ### Use Case 3: Customer Satisfaction Survey
@@ -373,25 +356,23 @@ alembic revision -m "create satisfaction survey table"
 ```python
 def upgrade() -> None:
     op.create_table(
-        'satisfaction_surveys',
-        sa.Column('id', sa.Integer(), primary_key=True),
-        sa.Column('ticket_id', sa.Integer(), nullable=False),
-        sa.Column('rating', sa.Integer(), nullable=False),
-        sa.Column('feedback', sa.Text(), nullable=True),
-        sa.Column('created_at', sa.DateTime(), nullable=False),
-        sa.ForeignKeyConstraint(
-            ['ticket_id'], ['tickets.id'],
-            ondelete='CASCADE'
-        )
+        "satisfaction_surveys",
+        sa.Column("id", sa.Integer(), primary_key=True),
+        sa.Column("ticket_id", sa.Integer(), nullable=False),
+        sa.Column("rating", sa.Integer(), nullable=False),
+        sa.Column("feedback", sa.Text(), nullable=True),
+        sa.Column("created_at", sa.DateTime(), nullable=False),
+        sa.ForeignKeyConstraint(["ticket_id"], ["tickets.id"], ondelete="CASCADE"),
     )
 
-    op.create_index('ix_surveys_ticket_id', 'satisfaction_surveys', ['ticket_id'])
-    op.create_index('ix_surveys_rating', 'satisfaction_surveys', ['rating'])
+    op.create_index("ix_surveys_ticket_id", "satisfaction_surveys", ["ticket_id"])
+    op.create_index("ix_surveys_rating", "satisfaction_surveys", ["rating"])
+
 
 def downgrade() -> None:
-    op.drop_index('ix_surveys_rating', 'satisfaction_surveys')
-    op.drop_index('ix_surveys_ticket_id', 'satisfaction_surveys')
-    op.drop_table('satisfaction_surveys')
+    op.drop_index("ix_surveys_rating", "satisfaction_surveys")
+    op.drop_index("ix_surveys_ticket_id", "satisfaction_surveys")
+    op.drop_table("satisfaction_surveys")
 ```
 
 ## Migration Workflow Best Practices
@@ -504,14 +485,16 @@ def run_migrations_online():
         compare_type=True,
         compare_server_default=True,
         include_object=include_object,
-        include_name=include_name
+        include_name=include_name,
     )
+
 
 def include_object(object, name, type_, reflected, compare_to):
     """Filter out test tables and temp tables"""
     if type_ == "table" and (name.startswith("test_") or name.startswith("temp_")):
         return False
     return True
+
 
 def include_name(name, type_, parent_names):
     """Filter schemas"""

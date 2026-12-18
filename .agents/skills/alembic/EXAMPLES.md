@@ -48,7 +48,7 @@ from alembic import op
 import sqlalchemy as sa
 from sqlalchemy.dialects import postgresql
 
-revision = '001_initial'
+revision = "001_initial"
 down_revision = None
 branch_labels = None
 depends_on = None
@@ -57,89 +57,89 @@ depends_on = None
 def upgrade() -> None:
     # Create users table
     op.create_table(
-        'users',
-        sa.Column('id', sa.Integer(), primary_key=True),
-        sa.Column('email', sa.String(255), nullable=False, unique=True),
-        sa.Column('full_name', sa.String(200), nullable=False),
-        sa.Column('role', sa.String(50), nullable=False, server_default='agent'),
-        sa.Column('is_active', sa.Boolean(), nullable=False, server_default='true'),
-        sa.Column('created_at', sa.DateTime(), nullable=False, server_default=sa.text('NOW()')),
-        sa.Column('updated_at', sa.DateTime(), nullable=False, server_default=sa.text('NOW()'))
+        "users",
+        sa.Column("id", sa.Integer(), primary_key=True),
+        sa.Column("email", sa.String(255), nullable=False, unique=True),
+        sa.Column("full_name", sa.String(200), nullable=False),
+        sa.Column("role", sa.String(50), nullable=False, server_default="agent"),
+        sa.Column("is_active", sa.Boolean(), nullable=False, server_default="true"),
+        sa.Column("created_at", sa.DateTime(), nullable=False, server_default=sa.text("NOW()")),
+        sa.Column("updated_at", sa.DateTime(), nullable=False, server_default=sa.text("NOW()")),
     )
 
     # Create customers table
     op.create_table(
-        'customers',
-        sa.Column('id', sa.Integer(), primary_key=True),
-        sa.Column('email', sa.String(255), nullable=False, unique=True),
-        sa.Column('name', sa.String(200), nullable=False),
-        sa.Column('company', sa.String(200), nullable=True),
-        sa.Column('phone', sa.String(50), nullable=True),
-        sa.Column('created_at', sa.DateTime(), nullable=False, server_default=sa.text('NOW()')),
-        sa.Column('updated_at', sa.DateTime(), nullable=False, server_default=sa.text('NOW()'))
+        "customers",
+        sa.Column("id", sa.Integer(), primary_key=True),
+        sa.Column("email", sa.String(255), nullable=False, unique=True),
+        sa.Column("name", sa.String(200), nullable=False),
+        sa.Column("company", sa.String(200), nullable=True),
+        sa.Column("phone", sa.String(50), nullable=True),
+        sa.Column("created_at", sa.DateTime(), nullable=False, server_default=sa.text("NOW()")),
+        sa.Column("updated_at", sa.DateTime(), nullable=False, server_default=sa.text("NOW()")),
     )
 
     # Create tickets table
     op.create_table(
-        'tickets',
-        sa.Column('id', sa.Integer(), primary_key=True),
-        sa.Column('customer_id', sa.Integer(), nullable=False),
-        sa.Column('assigned_user_id', sa.Integer(), nullable=True),
-        sa.Column('subject', sa.String(500), nullable=False),
-        sa.Column('description', sa.Text(), nullable=False),
-        sa.Column('status', sa.String(50), nullable=False, server_default='open'),
-        sa.Column('priority', sa.String(20), nullable=False, server_default='normal'),
-        sa.Column('created_at', sa.DateTime(), nullable=False, server_default=sa.text('NOW()')),
-        sa.Column('updated_at', sa.DateTime(), nullable=False, server_default=sa.text('NOW()')),
-        sa.Column('resolved_at', sa.DateTime(), nullable=True),
-        sa.ForeignKeyConstraint(['customer_id'], ['customers.id'], ondelete='CASCADE'),
-        sa.ForeignKeyConstraint(['assigned_user_id'], ['users.id'], ondelete='SET NULL')
+        "tickets",
+        sa.Column("id", sa.Integer(), primary_key=True),
+        sa.Column("customer_id", sa.Integer(), nullable=False),
+        sa.Column("assigned_user_id", sa.Integer(), nullable=True),
+        sa.Column("subject", sa.String(500), nullable=False),
+        sa.Column("description", sa.Text(), nullable=False),
+        sa.Column("status", sa.String(50), nullable=False, server_default="open"),
+        sa.Column("priority", sa.String(20), nullable=False, server_default="normal"),
+        sa.Column("created_at", sa.DateTime(), nullable=False, server_default=sa.text("NOW()")),
+        sa.Column("updated_at", sa.DateTime(), nullable=False, server_default=sa.text("NOW()")),
+        sa.Column("resolved_at", sa.DateTime(), nullable=True),
+        sa.ForeignKeyConstraint(["customer_id"], ["customers.id"], ondelete="CASCADE"),
+        sa.ForeignKeyConstraint(["assigned_user_id"], ["users.id"], ondelete="SET NULL"),
     )
 
     # Create ticket comments table
     op.create_table(
-        'ticket_comments',
-        sa.Column('id', sa.Integer(), primary_key=True),
-        sa.Column('ticket_id', sa.Integer(), nullable=False),
-        sa.Column('user_id', sa.Integer(), nullable=True),
-        sa.Column('customer_id', sa.Integer(), nullable=True),
-        sa.Column('content', sa.Text(), nullable=False),
-        sa.Column('is_internal', sa.Boolean(), nullable=False, server_default='false'),
-        sa.Column('created_at', sa.DateTime(), nullable=False, server_default=sa.text('NOW()')),
-        sa.ForeignKeyConstraint(['ticket_id'], ['tickets.id'], ondelete='CASCADE'),
-        sa.ForeignKeyConstraint(['user_id'], ['users.id'], ondelete='SET NULL'),
-        sa.ForeignKeyConstraint(['customer_id'], ['customers.id'], ondelete='SET NULL')
+        "ticket_comments",
+        sa.Column("id", sa.Integer(), primary_key=True),
+        sa.Column("ticket_id", sa.Integer(), nullable=False),
+        sa.Column("user_id", sa.Integer(), nullable=True),
+        sa.Column("customer_id", sa.Integer(), nullable=True),
+        sa.Column("content", sa.Text(), nullable=False),
+        sa.Column("is_internal", sa.Boolean(), nullable=False, server_default="false"),
+        sa.Column("created_at", sa.DateTime(), nullable=False, server_default=sa.text("NOW()")),
+        sa.ForeignKeyConstraint(["ticket_id"], ["tickets.id"], ondelete="CASCADE"),
+        sa.ForeignKeyConstraint(["user_id"], ["users.id"], ondelete="SET NULL"),
+        sa.ForeignKeyConstraint(["customer_id"], ["customers.id"], ondelete="SET NULL"),
     )
 
     # Create basic indexes
-    op.create_index('ix_users_email', 'users', ['email'])
-    op.create_index('ix_users_role', 'users', ['role'])
-    op.create_index('ix_customers_email', 'customers', ['email'])
-    op.create_index('ix_tickets_status', 'tickets', ['status'])
-    op.create_index('ix_tickets_priority', 'tickets', ['priority'])
-    op.create_index('ix_tickets_customer_id', 'tickets', ['customer_id'])
-    op.create_index('ix_tickets_assigned_user_id', 'tickets', ['assigned_user_id'])
-    op.create_index('ix_tickets_created_at', 'tickets', ['created_at'])
-    op.create_index('ix_comments_ticket_id', 'ticket_comments', ['ticket_id'])
+    op.create_index("ix_users_email", "users", ["email"])
+    op.create_index("ix_users_role", "users", ["role"])
+    op.create_index("ix_customers_email", "customers", ["email"])
+    op.create_index("ix_tickets_status", "tickets", ["status"])
+    op.create_index("ix_tickets_priority", "tickets", ["priority"])
+    op.create_index("ix_tickets_customer_id", "tickets", ["customer_id"])
+    op.create_index("ix_tickets_assigned_user_id", "tickets", ["assigned_user_id"])
+    op.create_index("ix_tickets_created_at", "tickets", ["created_at"])
+    op.create_index("ix_comments_ticket_id", "ticket_comments", ["ticket_id"])
 
 
 def downgrade() -> None:
     # Drop indexes
-    op.drop_index('ix_comments_ticket_id', 'ticket_comments')
-    op.drop_index('ix_tickets_created_at', 'tickets')
-    op.drop_index('ix_tickets_assigned_user_id', 'tickets')
-    op.drop_index('ix_tickets_customer_id', 'tickets')
-    op.drop_index('ix_tickets_priority', 'tickets')
-    op.drop_index('ix_tickets_status', 'tickets')
-    op.drop_index('ix_customers_email', 'customers')
-    op.drop_index('ix_users_role', 'users')
-    op.drop_index('ix_users_email', 'users')
+    op.drop_index("ix_comments_ticket_id", "ticket_comments")
+    op.drop_index("ix_tickets_created_at", "tickets")
+    op.drop_index("ix_tickets_assigned_user_id", "tickets")
+    op.drop_index("ix_tickets_customer_id", "tickets")
+    op.drop_index("ix_tickets_priority", "tickets")
+    op.drop_index("ix_tickets_status", "tickets")
+    op.drop_index("ix_customers_email", "customers")
+    op.drop_index("ix_users_role", "users")
+    op.drop_index("ix_users_email", "users")
 
     # Drop tables in reverse order
-    op.drop_table('ticket_comments')
-    op.drop_table('tickets')
-    op.drop_table('customers')
-    op.drop_table('users')
+    op.drop_table("ticket_comments")
+    op.drop_table("tickets")
+    op.drop_table("customers")
+    op.drop_table("users")
 ```
 
 **Run the migration**:
@@ -171,52 +171,40 @@ Create Date: 2025-01-15 11:00:00.000000
 from alembic import op
 import sqlalchemy as sa
 
-revision = '002_sla_fields'
-down_revision = '001_initial'
+revision = "002_sla_fields"
+down_revision = "001_initial"
 branch_labels = None
 depends_on = None
 
 
 def upgrade() -> None:
     # Add SLA deadline column
-    op.add_column(
-        'tickets',
-        sa.Column('sla_deadline', sa.DateTime(), nullable=True)
-    )
+    op.add_column("tickets", sa.Column("sla_deadline", sa.DateTime(), nullable=True))
 
     # Add SLA violated flag
-    op.add_column(
-        'tickets',
-        sa.Column('sla_violated', sa.Boolean(), nullable=False, server_default='false')
-    )
+    op.add_column("tickets", sa.Column("sla_violated", sa.Boolean(), nullable=False, server_default="false"))
 
     # Add first response time in seconds
-    op.add_column(
-        'tickets',
-        sa.Column('first_response_time_seconds', sa.Integer(), nullable=True)
-    )
+    op.add_column("tickets", sa.Column("first_response_time_seconds", sa.Integer(), nullable=True))
 
     # Add resolution time in seconds
-    op.add_column(
-        'tickets',
-        sa.Column('resolution_time_seconds', sa.Integer(), nullable=True)
-    )
+    op.add_column("tickets", sa.Column("resolution_time_seconds", sa.Integer(), nullable=True))
 
     # Create index for SLA queries
-    op.create_index('ix_tickets_sla_deadline', 'tickets', ['sla_deadline'])
-    op.create_index('ix_tickets_sla_violated', 'tickets', ['sla_violated'])
+    op.create_index("ix_tickets_sla_deadline", "tickets", ["sla_deadline"])
+    op.create_index("ix_tickets_sla_violated", "tickets", ["sla_violated"])
 
 
 def downgrade() -> None:
     # Drop indexes
-    op.drop_index('ix_tickets_sla_violated', 'tickets')
-    op.drop_index('ix_tickets_sla_deadline', 'tickets')
+    op.drop_index("ix_tickets_sla_violated", "tickets")
+    op.drop_index("ix_tickets_sla_deadline", "tickets")
 
     # Drop columns
-    op.drop_column('tickets', 'resolution_time_seconds')
-    op.drop_column('tickets', 'first_response_time_seconds')
-    op.drop_column('tickets', 'sla_violated')
-    op.drop_column('tickets', 'sla_deadline')
+    op.drop_column("tickets", "resolution_time_seconds")
+    op.drop_column("tickets", "first_response_time_seconds")
+    op.drop_column("tickets", "sla_violated")
+    op.drop_column("tickets", "sla_deadline")
 ```
 
 **Run the migration**:
@@ -248,49 +236,33 @@ Create Date: 2025-01-15 12:00:00.000000
 from alembic import op
 import sqlalchemy as sa
 
-revision = '003_perf_indexes'
-down_revision = '002_sla_fields'
+revision = "003_perf_indexes"
+down_revision = "002_sla_fields"
 branch_labels = None
 depends_on = None
 
 
 def upgrade() -> None:
     # Composite index for agent dashboard (status + assigned user)
-    op.create_index(
-        'ix_tickets_status_assigned_user',
-        'tickets',
-        ['status', 'assigned_user_id']
-    )
+    op.create_index("ix_tickets_status_assigned_user", "tickets", ["status", "assigned_user_id"])
 
     # Composite index for priority + status queries
-    op.create_index(
-        'ix_tickets_priority_status',
-        'tickets',
-        ['priority', 'status']
-    )
+    op.create_index("ix_tickets_priority_status", "tickets", ["priority", "status"])
 
     # Composite index for customer ticket history
-    op.create_index(
-        'ix_tickets_customer_created',
-        'tickets',
-        ['customer_id', 'created_at'],
-        postgresql_using='btree'
-    )
+    op.create_index("ix_tickets_customer_created", "tickets", ["customer_id", "created_at"], postgresql_using="btree")
 
     # Partial index for open tickets only (faster queries)
     op.create_index(
-        'ix_tickets_open_created',
-        'tickets',
-        ['created_at'],
-        postgresql_where=sa.text("status IN ('open', 'in_progress')")
+        "ix_tickets_open_created",
+        "tickets",
+        ["created_at"],
+        postgresql_where=sa.text("status IN ('open', 'in_progress')"),
     )
 
     # Partial index for unassigned tickets
     op.create_index(
-        'ix_tickets_unassigned',
-        'tickets',
-        ['created_at'],
-        postgresql_where=sa.text("assigned_user_id IS NULL")
+        "ix_tickets_unassigned", "tickets", ["created_at"], postgresql_where=sa.text("assigned_user_id IS NULL")
     )
 
     # Text search index for ticket subjects (PostgreSQL)
@@ -304,11 +276,11 @@ def upgrade() -> None:
 def downgrade() -> None:
     # Drop indexes
     op.execute("DROP INDEX IF EXISTS ix_tickets_subject_fulltext")
-    op.drop_index('ix_tickets_unassigned', 'tickets')
-    op.drop_index('ix_tickets_open_created', 'tickets')
-    op.drop_index('ix_tickets_customer_created', 'tickets')
-    op.drop_index('ix_tickets_priority_status', 'tickets')
-    op.drop_index('ix_tickets_status_assigned_user', 'tickets')
+    op.drop_index("ix_tickets_unassigned", "tickets")
+    op.drop_index("ix_tickets_open_created", "tickets")
+    op.drop_index("ix_tickets_customer_created", "tickets")
+    op.drop_index("ix_tickets_priority_status", "tickets")
+    op.drop_index("ix_tickets_status_assigned_user", "tickets")
 ```
 
 **Run the migration**:
@@ -340,8 +312,8 @@ Create Date: 2025-01-15 13:00:00.000000
 from alembic import op
 import sqlalchemy as sa
 
-revision = '004_satisfaction'
-down_revision = '003_perf_indexes'
+revision = "004_satisfaction"
+down_revision = "003_perf_indexes"
 branch_labels = None
 depends_on = None
 
@@ -349,54 +321,35 @@ depends_on = None
 def upgrade() -> None:
     # Create satisfaction surveys table
     op.create_table(
-        'satisfaction_surveys',
-        sa.Column('id', sa.Integer(), primary_key=True),
-        sa.Column('ticket_id', sa.Integer(), nullable=False),
-        sa.Column('customer_id', sa.Integer(), nullable=False),
-        sa.Column('rating', sa.Integer(), nullable=False),
-        sa.Column('feedback', sa.Text(), nullable=True),
-        sa.Column('survey_sent_at', sa.DateTime(), nullable=False),
-        sa.Column('survey_completed_at', sa.DateTime(), nullable=False, server_default=sa.text('NOW()')),
-        sa.Column('created_at', sa.DateTime(), nullable=False, server_default=sa.text('NOW()')),
-
+        "satisfaction_surveys",
+        sa.Column("id", sa.Integer(), primary_key=True),
+        sa.Column("ticket_id", sa.Integer(), nullable=False),
+        sa.Column("customer_id", sa.Integer(), nullable=False),
+        sa.Column("rating", sa.Integer(), nullable=False),
+        sa.Column("feedback", sa.Text(), nullable=True),
+        sa.Column("survey_sent_at", sa.DateTime(), nullable=False),
+        sa.Column("survey_completed_at", sa.DateTime(), nullable=False, server_default=sa.text("NOW()")),
+        sa.Column("created_at", sa.DateTime(), nullable=False, server_default=sa.text("NOW()")),
         # Foreign key constraints
-        sa.ForeignKeyConstraint(
-            ['ticket_id'],
-            ['tickets.id'],
-            ondelete='CASCADE',
-            name='fk_surveys_ticket'
-        ),
-        sa.ForeignKeyConstraint(
-            ['customer_id'],
-            ['customers.id'],
-            ondelete='CASCADE',
-            name='fk_surveys_customer'
-        ),
-
+        sa.ForeignKeyConstraint(["ticket_id"], ["tickets.id"], ondelete="CASCADE", name="fk_surveys_ticket"),
+        sa.ForeignKeyConstraint(["customer_id"], ["customers.id"], ondelete="CASCADE", name="fk_surveys_customer"),
         # Check constraint for valid ratings
-        sa.CheckConstraint(
-            'rating >= 1 AND rating <= 5',
-            name='ck_surveys_rating_range'
-        )
+        sa.CheckConstraint("rating >= 1 AND rating <= 5", name="ck_surveys_rating_range"),
     )
 
     # Create indexes
-    op.create_index('ix_surveys_ticket_id', 'satisfaction_surveys', ['ticket_id'])
-    op.create_index('ix_surveys_customer_id', 'satisfaction_surveys', ['customer_id'])
-    op.create_index('ix_surveys_rating', 'satisfaction_surveys', ['rating'])
-    op.create_index('ix_surveys_completed_at', 'satisfaction_surveys', ['survey_completed_at'])
+    op.create_index("ix_surveys_ticket_id", "satisfaction_surveys", ["ticket_id"])
+    op.create_index("ix_surveys_customer_id", "satisfaction_surveys", ["customer_id"])
+    op.create_index("ix_surveys_rating", "satisfaction_surveys", ["rating"])
+    op.create_index("ix_surveys_completed_at", "satisfaction_surveys", ["survey_completed_at"])
 
     # Add unique constraint (one survey per ticket)
-    op.create_unique_constraint(
-        'uq_surveys_ticket',
-        'satisfaction_surveys',
-        ['ticket_id']
-    )
+    op.create_unique_constraint("uq_surveys_ticket", "satisfaction_surveys", ["ticket_id"])
 
 
 def downgrade() -> None:
     # Drop table (foreign keys and constraints drop automatically)
-    op.drop_table('satisfaction_surveys')
+    op.drop_table("satisfaction_surveys")
 ```
 
 **Run the migration**:
@@ -429,26 +382,19 @@ from alembic import op
 import sqlalchemy as sa
 from sqlalchemy.dialects import postgresql
 
-revision = '005_modify_types'
-down_revision = '004_satisfaction'
+revision = "005_modify_types"
+down_revision = "004_satisfaction"
 branch_labels = None
 depends_on = None
 
 
 def upgrade() -> None:
     # Step 1: Create enum type for priority
-    priority_enum = postgresql.ENUM(
-        'low', 'normal', 'high', 'urgent',
-        name='ticket_priority_enum',
-        create_type=True
-    )
+    priority_enum = postgresql.ENUM("low", "normal", "high", "urgent", name="ticket_priority_enum", create_type=True)
     priority_enum.create(op.get_bind(), checkfirst=True)
 
     # Step 2: Add new column with enum type
-    op.add_column(
-        'tickets',
-        sa.Column('priority_new', priority_enum, nullable=True)
-    )
+    op.add_column("tickets", sa.Column("priority_new", priority_enum, nullable=True))
 
     # Step 3: Migrate data from old column to new
     op.execute("""
@@ -465,60 +411,42 @@ def upgrade() -> None:
     """)
 
     # Step 5: Make new column non-nullable
-    op.alter_column('tickets', 'priority_new', nullable=False)
+    op.alter_column("tickets", "priority_new", nullable=False)
 
     # Step 6: Drop old column and rename new one
-    op.drop_index('ix_tickets_priority', 'tickets')
-    op.drop_column('tickets', 'priority')
-    op.alter_column('tickets', 'priority_new', new_column_name='priority')
+    op.drop_index("ix_tickets_priority", "tickets")
+    op.drop_column("tickets", "priority")
+    op.alter_column("tickets", "priority_new", new_column_name="priority")
 
     # Step 7: Recreate index
-    op.create_index('ix_tickets_priority', 'tickets', ['priority'])
+    op.create_index("ix_tickets_priority", "tickets", ["priority"])
 
     # Step 8: Increase subject length from 500 to 1000
-    op.alter_column(
-        'tickets',
-        'subject',
-        type_=sa.String(1000),
-        existing_type=sa.String(500),
-        existing_nullable=False
-    )
+    op.alter_column("tickets", "subject", type_=sa.String(1000), existing_type=sa.String(500), existing_nullable=False)
 
 
 def downgrade() -> None:
     # Reverse subject length change
-    op.alter_column(
-        'tickets',
-        'subject',
-        type_=sa.String(500),
-        existing_type=sa.String(1000),
-        existing_nullable=False
-    )
+    op.alter_column("tickets", "subject", type_=sa.String(500), existing_type=sa.String(1000), existing_nullable=False)
 
     # Convert enum back to string
-    op.drop_index('ix_tickets_priority', 'tickets')
+    op.drop_index("ix_tickets_priority", "tickets")
 
-    op.add_column(
-        'tickets',
-        sa.Column('priority_old', sa.String(20), nullable=True)
-    )
+    op.add_column("tickets", sa.Column("priority_old", sa.String(20), nullable=True))
 
     op.execute("""
         UPDATE tickets
         SET priority_old = CAST(priority AS VARCHAR)
     """)
 
-    op.alter_column('tickets', 'priority_old', nullable=False)
-    op.drop_column('tickets', 'priority')
-    op.alter_column('tickets', 'priority_old', new_column_name='priority')
+    op.alter_column("tickets", "priority_old", nullable=False)
+    op.drop_column("tickets", "priority")
+    op.alter_column("tickets", "priority_old", new_column_name="priority")
 
-    op.create_index('ix_tickets_priority', 'tickets', ['priority'])
+    op.create_index("ix_tickets_priority", "tickets", ["priority"])
 
     # Drop enum type
-    priority_enum = postgresql.ENUM(
-        'low', 'normal', 'high', 'urgent',
-        name='ticket_priority_enum'
-    )
+    priority_enum = postgresql.ENUM("low", "normal", "high", "urgent", name="ticket_priority_enum")
     priority_enum.drop(op.get_bind(), checkfirst=True)
 ```
 
@@ -552,87 +480,68 @@ from alembic import op
 import sqlalchemy as sa
 from sqlalchemy.sql import table, column
 
-revision = '006_status_migration'
-down_revision = '005_modify_types'
+revision = "006_status_migration"
+down_revision = "005_modify_types"
 branch_labels = None
 depends_on = None
 
 
 def upgrade() -> None:
     # Define table structure for data migration
-    tickets = table(
-        'tickets',
-        column('id', sa.Integer),
-        column('status', sa.String)
-    )
+    tickets = table("tickets", column("id", sa.Integer), column("status", sa.String))
 
     # Mapping of old status values to new standardized values
     status_mapping = {
-        'open': 'OPEN',
-        'new': 'OPEN',
-        'in_progress': 'IN_PROGRESS',
-        'working': 'IN_PROGRESS',
-        'pending': 'WAITING_ON_CUSTOMER',
-        'waiting': 'WAITING_ON_CUSTOMER',
-        'customer_reply': 'WAITING_ON_CUSTOMER',
-        'resolved': 'RESOLVED',
-        'fixed': 'RESOLVED',
-        'closed': 'CLOSED',
-        'done': 'CLOSED'
+        "open": "OPEN",
+        "new": "OPEN",
+        "in_progress": "IN_PROGRESS",
+        "working": "IN_PROGRESS",
+        "pending": "WAITING_ON_CUSTOMER",
+        "waiting": "WAITING_ON_CUSTOMER",
+        "customer_reply": "WAITING_ON_CUSTOMER",
+        "resolved": "RESOLVED",
+        "fixed": "RESOLVED",
+        "closed": "CLOSED",
+        "done": "CLOSED",
     }
 
     connection = op.get_bind()
 
     # Update each old status to new status
     for old_status, new_status in status_mapping.items():
-        connection.execute(
-            tickets.update()
-            .where(tickets.c.status == old_status)
-            .values(status=new_status)
-        )
+        connection.execute(tickets.update().where(tickets.c.status == old_status).values(status=new_status))
 
     # Handle any remaining unmapped statuses (set to OPEN)
     valid_statuses = set(status_mapping.values())
-    connection.execute(
-        tickets.update()
-        .where(~tickets.c.status.in_(valid_statuses))
-        .values(status='OPEN')
-    )
+    connection.execute(tickets.update().where(~tickets.c.status.in_(valid_statuses)).values(status="OPEN"))
 
     # Add check constraint to ensure only valid statuses
     op.create_check_constraint(
-        'ck_tickets_status_valid',
-        'tickets',
-        sa.text("status IN ('OPEN', 'IN_PROGRESS', 'WAITING_ON_CUSTOMER', 'RESOLVED', 'CLOSED')")
+        "ck_tickets_status_valid",
+        "tickets",
+        sa.text("status IN ('OPEN', 'IN_PROGRESS', 'WAITING_ON_CUSTOMER', 'RESOLVED', 'CLOSED')"),
     )
 
 
 def downgrade() -> None:
     # Remove check constraint
-    op.drop_constraint('ck_tickets_status_valid', 'tickets', type_='check')
+    op.drop_constraint("ck_tickets_status_valid", "tickets", type_="check")
 
     # Reverse mapping (new to old - using most common old value)
-    tickets = table(
-        'tickets',
-        column('status', sa.String)
-    )
+    tickets = table("tickets", column("status", sa.String))
 
     reverse_mapping = {
-        'OPEN': 'open',
-        'IN_PROGRESS': 'in_progress',
-        'WAITING_ON_CUSTOMER': 'pending',
-        'RESOLVED': 'resolved',
-        'CLOSED': 'closed'
+        "OPEN": "open",
+        "IN_PROGRESS": "in_progress",
+        "WAITING_ON_CUSTOMER": "pending",
+        "RESOLVED": "resolved",
+        "CLOSED": "closed",
     }
 
     connection = op.get_bind()
 
     for new_status, old_status in reverse_mapping.items():
-        connection.execute(
-            tickets.update()
-            .where(tickets.c.status == new_status)
-            .values(status=old_status)
-        )
+        connection.execute(tickets.update().where(tickets.c.status == new_status).values(status=old_status))
 ```
 
 **Run the migration**:
@@ -659,21 +568,23 @@ Base = declarative_base()
 
 class Tag(Base):
     """New model for ticket tags"""
-    __tablename__ = 'tags'
+
+    __tablename__ = "tags"
 
     id = Column(Integer, primary_key=True)
     name = Column(String(100), nullable=False, unique=True)
-    color = Column(String(7), nullable=False, default='#808080')  # Hex color
+    color = Column(String(7), nullable=False, default="#808080")  # Hex color
     created_at = Column(DateTime, nullable=False, default=datetime.utcnow)
 
 
 class TicketTag(Base):
     """Association table for tickets and tags"""
-    __tablename__ = 'ticket_tags'
+
+    __tablename__ = "ticket_tags"
 
     id = Column(Integer, primary_key=True)
-    ticket_id = Column(Integer, ForeignKey('tickets.id', ondelete='CASCADE'), nullable=False)
-    tag_id = Column(Integer, ForeignKey('tags.id', ondelete='CASCADE'), nullable=False)
+    ticket_id = Column(Integer, ForeignKey("tickets.id", ondelete="CASCADE"), nullable=False)
+    tag_id = Column(Integer, ForeignKey("tags.id", ondelete="CASCADE"), nullable=False)
     created_at = Column(DateTime, nullable=False, default=datetime.utcnow)
 ```
 
@@ -695,8 +606,8 @@ Create Date: 2025-01-15 16:00:00.000000
 from alembic import op
 import sqlalchemy as sa
 
-revision = '007_tags'
-down_revision = '006_status_migration'
+revision = "007_tags"
+down_revision = "006_status_migration"
 branch_labels = None
 depends_on = None
 
@@ -706,43 +617,39 @@ def upgrade() -> None:
 
     # Create tags table
     op.create_table(
-        'tags',
-        sa.Column('id', sa.Integer(), nullable=False),
-        sa.Column('name', sa.String(length=100), nullable=False),
-        sa.Column('color', sa.String(length=7), nullable=False),
-        sa.Column('created_at', sa.DateTime(), nullable=False),
-        sa.PrimaryKeyConstraint('id'),
-        sa.UniqueConstraint('name')
+        "tags",
+        sa.Column("id", sa.Integer(), nullable=False),
+        sa.Column("name", sa.String(length=100), nullable=False),
+        sa.Column("color", sa.String(length=7), nullable=False),
+        sa.Column("created_at", sa.DateTime(), nullable=False),
+        sa.PrimaryKeyConstraint("id"),
+        sa.UniqueConstraint("name"),
     )
 
     # Create ticket_tags association table
     op.create_table(
-        'ticket_tags',
-        sa.Column('id', sa.Integer(), nullable=False),
-        sa.Column('ticket_id', sa.Integer(), nullable=False),
-        sa.Column('tag_id', sa.Integer(), nullable=False),
-        sa.Column('created_at', sa.DateTime(), nullable=False),
-        sa.ForeignKeyConstraint(['tag_id'], ['tags.id'], ondelete='CASCADE'),
-        sa.ForeignKeyConstraint(['ticket_id'], ['tickets.id'], ondelete='CASCADE'),
-        sa.PrimaryKeyConstraint('id')
+        "ticket_tags",
+        sa.Column("id", sa.Integer(), nullable=False),
+        sa.Column("ticket_id", sa.Integer(), nullable=False),
+        sa.Column("tag_id", sa.Integer(), nullable=False),
+        sa.Column("created_at", sa.DateTime(), nullable=False),
+        sa.ForeignKeyConstraint(["tag_id"], ["tags.id"], ondelete="CASCADE"),
+        sa.ForeignKeyConstraint(["ticket_id"], ["tickets.id"], ondelete="CASCADE"),
+        sa.PrimaryKeyConstraint("id"),
     )
 
     # Manual additions (not auto-generated)
-    op.create_index('ix_tags_name', 'tags', ['name'])
-    op.create_index('ix_ticket_tags_ticket_id', 'ticket_tags', ['ticket_id'])
-    op.create_index('ix_ticket_tags_tag_id', 'ticket_tags', ['tag_id'])
+    op.create_index("ix_tags_name", "tags", ["name"])
+    op.create_index("ix_ticket_tags_ticket_id", "ticket_tags", ["ticket_id"])
+    op.create_index("ix_ticket_tags_tag_id", "ticket_tags", ["tag_id"])
 
     # Unique constraint to prevent duplicate tags on same ticket
-    op.create_unique_constraint(
-        'uq_ticket_tags_ticket_tag',
-        'ticket_tags',
-        ['ticket_id', 'tag_id']
-    )
+    op.create_unique_constraint("uq_ticket_tags_ticket_tag", "ticket_tags", ["ticket_id", "tag_id"])
 
 
 def downgrade() -> None:
-    op.drop_table('ticket_tags')
-    op.drop_table('tags')
+    op.drop_table("ticket_tags")
+    op.drop_table("tags")
 ```
 
 **Run the migration**:
@@ -775,8 +682,8 @@ from alembic import op
 import sqlalchemy as sa
 from sqlalchemy.dialects import postgresql
 
-revision = '008_audit_log'
-down_revision = '007_tags'
+revision = "008_audit_log"
+down_revision = "007_tags"
 branch_labels = None
 depends_on = None
 
@@ -784,24 +691,24 @@ depends_on = None
 def upgrade() -> None:
     # Create audit log table
     op.create_table(
-        'ticket_audit_log',
-        sa.Column('id', sa.Integer(), primary_key=True),
-        sa.Column('ticket_id', sa.Integer(), nullable=False),
-        sa.Column('user_id', sa.Integer(), nullable=True),
-        sa.Column('action', sa.String(50), nullable=False),
-        sa.Column('field_name', sa.String(100), nullable=True),
-        sa.Column('old_value', sa.Text(), nullable=True),
-        sa.Column('new_value', sa.Text(), nullable=True),
-        sa.Column('changed_at', sa.DateTime(), nullable=False, server_default=sa.text('NOW()')),
-        sa.Column('metadata', postgresql.JSONB(), nullable=True),
-        sa.ForeignKeyConstraint(['ticket_id'], ['tickets.id'], ondelete='CASCADE'),
-        sa.ForeignKeyConstraint(['user_id'], ['users.id'], ondelete='SET NULL')
+        "ticket_audit_log",
+        sa.Column("id", sa.Integer(), primary_key=True),
+        sa.Column("ticket_id", sa.Integer(), nullable=False),
+        sa.Column("user_id", sa.Integer(), nullable=True),
+        sa.Column("action", sa.String(50), nullable=False),
+        sa.Column("field_name", sa.String(100), nullable=True),
+        sa.Column("old_value", sa.Text(), nullable=True),
+        sa.Column("new_value", sa.Text(), nullable=True),
+        sa.Column("changed_at", sa.DateTime(), nullable=False, server_default=sa.text("NOW()")),
+        sa.Column("metadata", postgresql.JSONB(), nullable=True),
+        sa.ForeignKeyConstraint(["ticket_id"], ["tickets.id"], ondelete="CASCADE"),
+        sa.ForeignKeyConstraint(["user_id"], ["users.id"], ondelete="SET NULL"),
     )
 
     # Create indexes
-    op.create_index('ix_audit_ticket_id', 'ticket_audit_log', ['ticket_id'])
-    op.create_index('ix_audit_changed_at', 'ticket_audit_log', ['changed_at'])
-    op.create_index('ix_audit_action', 'ticket_audit_log', ['action'])
+    op.create_index("ix_audit_ticket_id", "ticket_audit_log", ["ticket_id"])
+    op.create_index("ix_audit_changed_at", "ticket_audit_log", ["changed_at"])
+    op.create_index("ix_audit_action", "ticket_audit_log", ["action"])
 
     # Create GIN index for JSONB metadata column
     op.execute("""
@@ -868,7 +775,7 @@ def downgrade() -> None:
     op.execute("DROP FUNCTION IF EXISTS log_ticket_changes()")
 
     # Drop table
-    op.drop_table('ticket_audit_log')
+    op.drop_table("ticket_audit_log")
 ```
 
 **Run the migration**:
@@ -952,29 +859,29 @@ Create Date: 2025-01-15 18:00:00.000000
 from alembic import op
 import sqlalchemy as sa
 
-revision = '009_reporting_base'
+revision = "009_reporting_base"
 down_revision = None
-branch_labels = ('reporting',)
+branch_labels = ("reporting",)
 depends_on = None
 
 
 def upgrade() -> None:
     # Create reports table
     op.create_table(
-        'reports',
-        sa.Column('id', sa.Integer(), primary_key=True),
-        sa.Column('name', sa.String(200), nullable=False),
-        sa.Column('description', sa.Text(), nullable=True),
-        sa.Column('report_type', sa.String(50), nullable=False),
-        sa.Column('parameters', sa.JSON(), nullable=True),
-        sa.Column('created_by', sa.Integer(), nullable=False),
-        sa.Column('created_at', sa.DateTime(), nullable=False, server_default=sa.text('NOW()')),
-        sa.ForeignKeyConstraint(['created_by'], ['users.id'], ondelete='CASCADE')
+        "reports",
+        sa.Column("id", sa.Integer(), primary_key=True),
+        sa.Column("name", sa.String(200), nullable=False),
+        sa.Column("description", sa.Text(), nullable=True),
+        sa.Column("report_type", sa.String(50), nullable=False),
+        sa.Column("parameters", sa.JSON(), nullable=True),
+        sa.Column("created_by", sa.Integer(), nullable=False),
+        sa.Column("created_at", sa.DateTime(), nullable=False, server_default=sa.text("NOW()")),
+        sa.ForeignKeyConstraint(["created_by"], ["users.id"], ondelete="CASCADE"),
     )
 
 
 def downgrade() -> None:
-    op.drop_table('reports')
+    op.drop_table("reports")
 ```
 
 ```bash
@@ -997,8 +904,8 @@ Create Date: 2025-01-15 18:30:00.000000
 from alembic import op
 import sqlalchemy as sa
 
-revision = '010_scheduled_reports'
-down_revision = '009_reporting_base'
+revision = "010_scheduled_reports"
+down_revision = "009_reporting_base"
 branch_labels = None
 depends_on = None
 
@@ -1006,21 +913,21 @@ depends_on = None
 def upgrade() -> None:
     # Create scheduled reports table
     op.create_table(
-        'scheduled_reports',
-        sa.Column('id', sa.Integer(), primary_key=True),
-        sa.Column('report_id', sa.Integer(), nullable=False),
-        sa.Column('schedule_cron', sa.String(100), nullable=False),
-        sa.Column('recipients', sa.JSON(), nullable=False),
-        sa.Column('is_active', sa.Boolean(), nullable=False, server_default='true'),
-        sa.Column('last_run_at', sa.DateTime(), nullable=True),
-        sa.Column('next_run_at', sa.DateTime(), nullable=True),
-        sa.Column('created_at', sa.DateTime(), nullable=False, server_default=sa.text('NOW()')),
-        sa.ForeignKeyConstraint(['report_id'], ['reports.id'], ondelete='CASCADE')
+        "scheduled_reports",
+        sa.Column("id", sa.Integer(), primary_key=True),
+        sa.Column("report_id", sa.Integer(), nullable=False),
+        sa.Column("schedule_cron", sa.String(100), nullable=False),
+        sa.Column("recipients", sa.JSON(), nullable=False),
+        sa.Column("is_active", sa.Boolean(), nullable=False, server_default="true"),
+        sa.Column("last_run_at", sa.DateTime(), nullable=True),
+        sa.Column("next_run_at", sa.DateTime(), nullable=True),
+        sa.Column("created_at", sa.DateTime(), nullable=False, server_default=sa.text("NOW()")),
+        sa.ForeignKeyConstraint(["report_id"], ["reports.id"], ondelete="CASCADE"),
     )
 
 
 def downgrade() -> None:
-    op.drop_table('scheduled_reports')
+    op.drop_table("scheduled_reports")
 ```
 
 **Working with branches**:
@@ -1066,8 +973,8 @@ Create Date: 2025-01-15 19:00:00.000000
 from alembic import op
 import sqlalchemy as sa
 
-revision = '011_merge'
-down_revision = ('008_audit_log', '010_scheduled_reports')
+revision = "011_merge"
+down_revision = ("008_audit_log", "010_scheduled_reports")
 branch_labels = None
 depends_on = None
 
@@ -1077,19 +984,12 @@ def upgrade() -> None:
     # Add code here if you need to reconcile conflicts
 
     # Example: Add a cross-branch constraint
-    op.create_foreign_key(
-        'fk_reports_created_by',
-        'reports',
-        'users',
-        ['created_by'],
-        ['id'],
-        ondelete='CASCADE'
-    )
+    op.create_foreign_key("fk_reports_created_by", "reports", "users", ["created_by"], ["id"], ondelete="CASCADE")
 
 
 def downgrade() -> None:
     # Reverse any changes made in upgrade
-    op.drop_constraint('fk_reports_created_by', 'reports', type_='foreignkey')
+    op.drop_constraint("fk_reports_created_by", "reports", type_="foreignkey")
 ```
 
 **Apply the merge**:
@@ -1120,22 +1020,19 @@ Create Date: 2025-01-16 10:00:00.000000
 from alembic import op
 import sqlalchemy as sa
 
-revision = '012_phase1'
-down_revision = '011_merge'
+revision = "012_phase1"
+down_revision = "011_merge"
 branch_labels = None
 depends_on = None
 
 
 def upgrade() -> None:
     # Add column as nullable (safe for existing rows)
-    op.add_column(
-        'tickets',
-        sa.Column('resolution_notes', sa.Text(), nullable=True)
-    )
+    op.add_column("tickets", sa.Column("resolution_notes", sa.Text(), nullable=True))
 
 
 def downgrade() -> None:
-    op.drop_column('tickets', 'resolution_notes')
+    op.drop_column("tickets", "resolution_notes")
 ```
 
 **Phase 2 - Backfill Data**:
@@ -1156,8 +1053,8 @@ from alembic import op
 import sqlalchemy as sa
 from sqlalchemy.sql import table, column
 
-revision = '013_phase2'
-down_revision = '012_phase1'
+revision = "013_phase2"
+down_revision = "012_phase1"
 branch_labels = None
 depends_on = None
 
@@ -1168,34 +1065,25 @@ def upgrade() -> None:
 
     connection = op.get_bind()
     tickets = table(
-        'tickets',
-        column('id', sa.Integer),
-        column('status', sa.String),
-        column('resolution_notes', sa.Text)
+        "tickets", column("id", sa.Integer), column("status", sa.String), column("resolution_notes", sa.Text)
     )
 
     # Set default value for resolved tickets without notes
     connection.execute(
         tickets.update()
-        .where(sa.and_(
-            tickets.c.status.in_(['RESOLVED', 'CLOSED']),
-            tickets.c.resolution_notes.is_(None)
-        ))
-        .values(resolution_notes='Resolved - details not recorded')
+        .where(sa.and_(tickets.c.status.in_(["RESOLVED", "CLOSED"]), tickets.c.resolution_notes.is_(None)))
+        .values(resolution_notes="Resolved - details not recorded")
     )
 
 
 def downgrade() -> None:
     # Clear backfilled data
     connection = op.get_bind()
-    tickets = table(
-        'tickets',
-        column('resolution_notes', sa.Text)
-    )
+    tickets = table("tickets", column("resolution_notes", sa.Text))
 
     connection.execute(
         tickets.update()
-        .where(tickets.c.resolution_notes == 'Resolved - details not recorded')
+        .where(tickets.c.resolution_notes == "Resolved - details not recorded")
         .values(resolution_notes=None)
     )
 ```
@@ -1217,8 +1105,8 @@ Create Date: 2025-01-16 11:00:00.000000
 from alembic import op
 import sqlalchemy as sa
 
-revision = '014_phase3'
-down_revision = '013_phase2'
+revision = "014_phase3"
+down_revision = "013_phase2"
 branch_labels = None
 depends_on = None
 
@@ -1226,22 +1114,12 @@ depends_on = None
 def upgrade() -> None:
     # Now that all rows have values, make it non-nullable
     op.alter_column(
-        'tickets',
-        'resolution_notes',
-        nullable=False,
-        existing_type=sa.Text(),
-        server_default='Pending resolution'
+        "tickets", "resolution_notes", nullable=False, existing_type=sa.Text(), server_default="Pending resolution"
     )
 
 
 def downgrade() -> None:
-    op.alter_column(
-        'tickets',
-        'resolution_notes',
-        nullable=True,
-        existing_type=sa.Text(),
-        server_default=None
-    )
+    op.alter_column("tickets", "resolution_notes", nullable=True, existing_type=sa.Text(), server_default=None)
 ```
 
 **Deployment**:
@@ -1276,14 +1154,11 @@ from sqlalchemy import create_engine, inspect, text
 from sqlalchemy.orm import sessionmaker
 
 
-@pytest.fixture(scope='session')
+@pytest.fixture(scope="session")
 def alembic_config():
     """Alembic configuration for testing"""
     config = Config("alembic.ini")
-    config.set_main_option(
-        "sqlalchemy.url",
-        "postgresql://localhost/support_test"
-    )
+    config.set_main_option("sqlalchemy.url", "postgresql://localhost/support_test")
     return config
 
 
@@ -1309,17 +1184,17 @@ def test_migration_creates_all_tables(test_engine):
     tables = inspector.get_table_names()
 
     expected_tables = [
-        'users',
-        'customers',
-        'tickets',
-        'ticket_comments',
-        'satisfaction_surveys',
-        'tags',
-        'ticket_tags',
-        'ticket_audit_log',
-        'reports',
-        'scheduled_reports',
-        'alembic_version'
+        "users",
+        "customers",
+        "tickets",
+        "ticket_comments",
+        "satisfaction_surveys",
+        "tags",
+        "ticket_tags",
+        "ticket_audit_log",
+        "reports",
+        "scheduled_reports",
+        "alembic_version",
     ]
 
     for table in expected_tables:
@@ -1329,49 +1204,60 @@ def test_migration_creates_all_tables(test_engine):
 def test_tickets_table_structure(test_engine):
     """Test tickets table has correct columns and types"""
     inspector = inspect(test_engine)
-    columns = {col['name']: col for col in inspector.get_columns('tickets')}
+    columns = {col["name"]: col for col in inspector.get_columns("tickets")}
 
     # Check required columns exist
     required_columns = [
-        'id', 'customer_id', 'assigned_user_id', 'subject', 'description',
-        'status', 'priority', 'created_at', 'updated_at', 'resolved_at',
-        'sla_deadline', 'sla_violated', 'first_response_time_seconds',
-        'resolution_time_seconds', 'resolution_notes'
+        "id",
+        "customer_id",
+        "assigned_user_id",
+        "subject",
+        "description",
+        "status",
+        "priority",
+        "created_at",
+        "updated_at",
+        "resolved_at",
+        "sla_deadline",
+        "sla_violated",
+        "first_response_time_seconds",
+        "resolution_time_seconds",
+        "resolution_notes",
     ]
 
     for col_name in required_columns:
         assert col_name in columns, f"Column {col_name} not found"
 
     # Check column types
-    assert 'integer' in str(columns['id']['type']).lower()
-    assert 'varchar' in str(columns['subject']['type']).lower()
-    assert 'text' in str(columns['description']['type']).lower()
+    assert "integer" in str(columns["id"]["type"]).lower()
+    assert "varchar" in str(columns["subject"]["type"]).lower()
+    assert "text" in str(columns["description"]["type"]).lower()
 
 
 def test_foreign_keys_exist(test_engine):
     """Test that foreign key constraints are created"""
     inspector = inspect(test_engine)
-    fks = inspector.get_foreign_keys('tickets')
+    fks = inspector.get_foreign_keys("tickets")
 
     # Should have foreign keys to customers and users
-    fk_tables = [fk['referred_table'] for fk in fks]
-    assert 'customers' in fk_tables
-    assert 'users' in fk_tables
+    fk_tables = [fk["referred_table"] for fk in fks]
+    assert "customers" in fk_tables
+    assert "users" in fk_tables
 
 
 def test_indexes_created(test_engine):
     """Test that performance indexes exist"""
     inspector = inspect(test_engine)
-    indexes = inspector.get_indexes('tickets')
+    indexes = inspector.get_indexes("tickets")
 
-    index_names = [idx['name'] for idx in indexes]
+    index_names = [idx["name"] for idx in indexes]
 
     expected_indexes = [
-        'ix_tickets_status',
-        'ix_tickets_priority',
-        'ix_tickets_customer_id',
-        'ix_tickets_assigned_user_id',
-        'ix_tickets_created_at'
+        "ix_tickets_status",
+        "ix_tickets_priority",
+        "ix_tickets_customer_id",
+        "ix_tickets_assigned_user_id",
+        "ix_tickets_created_at",
     ]
 
     for idx_name in expected_indexes:
@@ -1399,15 +1285,19 @@ def test_data_persists_after_migration(test_engine, alembic_config):
     session = Session()
 
     # Insert test data
-    session.execute(text("""
+    session.execute(
+        text("""
         INSERT INTO customers (email, name, company)
         VALUES ('test@example.com', 'Test Customer', 'Test Corp')
-    """))
+    """)
+    )
 
-    session.execute(text("""
+    session.execute(
+        text("""
         INSERT INTO tickets (customer_id, subject, description, status, priority)
         VALUES (1, 'Test Ticket', 'Test Description', 'OPEN', 'normal')
-    """))
+    """)
+    )
 
     session.commit()
 
@@ -1426,7 +1316,7 @@ def test_data_persists_after_migration(test_engine, alembic_config):
     result = session.execute(text(f"SELECT subject FROM tickets WHERE id = {ticket_id}"))
     subject = result.scalar()
 
-    assert subject == 'Test Ticket', "Data was lost during migration"
+    assert subject == "Test Ticket", "Data was lost during migration"
     session.close()
 
 
@@ -1436,32 +1326,40 @@ def test_check_constraint_on_satisfaction_rating(test_engine):
     session = Session()
 
     # Insert valid customer and ticket
-    session.execute(text("""
+    session.execute(
+        text("""
         INSERT INTO customers (id, email, name) VALUES (100, 'check@test.com', 'Check Test')
-    """))
+    """)
+    )
 
-    session.execute(text("""
+    session.execute(
+        text("""
         INSERT INTO tickets (id, customer_id, subject, description, status, priority)
         VALUES (100, 100, 'Check Test', 'Test', 'OPEN', 'normal')
-    """))
+    """)
+    )
 
     session.commit()
 
     # Try to insert invalid rating (should fail)
     with pytest.raises(Exception):
-        session.execute(text("""
+        session.execute(
+            text("""
             INSERT INTO satisfaction_surveys (ticket_id, customer_id, rating, survey_sent_at)
             VALUES (100, 100, 10, NOW())
-        """))
+        """)
+        )
         session.commit()
 
     session.rollback()
 
     # Insert valid rating (should succeed)
-    session.execute(text("""
+    session.execute(
+        text("""
         INSERT INTO satisfaction_surveys (ticket_id, customer_id, rating, survey_sent_at)
         VALUES (100, 100, 5, NOW())
-    """))
+    """)
+    )
     session.commit()
     session.close()
 
@@ -1512,26 +1410,22 @@ Create Date: 2025-01-16 12:00:00.000000
 from alembic import op
 import sqlalchemy as sa
 
-revision = '015_fail_test'
-down_revision = '014_phase3'
+revision = "015_fail_test"
+down_revision = "014_phase3"
 branch_labels = None
 depends_on = None
 
 
 def upgrade() -> None:
     # This will succeed
-    op.create_table(
-        'temp_table',
-        sa.Column('id', sa.Integer(), primary_key=True),
-        sa.Column('data', sa.String(100))
-    )
+    op.create_table("temp_table", sa.Column("id", sa.Integer(), primary_key=True), sa.Column("data", sa.String(100)))
 
     # This will fail (table doesn't exist)
-    op.add_column('nonexistent_table', sa.Column('bad_column', sa.Integer()))
+    op.add_column("nonexistent_table", sa.Column("bad_column", sa.Integer()))
 
 
 def downgrade() -> None:
-    op.drop_table('temp_table')
+    op.drop_table("temp_table")
 ```
 
 **Recovery Process**:
@@ -1787,22 +1681,19 @@ import sqlalchemy as sa
 from sqlalchemy.sql import table, column, select
 import time
 
-revision = '016_metrics'
-down_revision = '015_new_feature'
+revision = "016_metrics"
+down_revision = "015_new_feature"
 branch_labels = None
 depends_on = None
 
 
 def upgrade() -> None:
     # Add metrics columns
-    op.add_column('tickets',
-        sa.Column('total_comments', sa.Integer(), nullable=True, server_default='0'))
+    op.add_column("tickets", sa.Column("total_comments", sa.Integer(), nullable=True, server_default="0"))
 
-    op.add_column('tickets',
-        sa.Column('customer_responses', sa.Integer(), nullable=True, server_default='0'))
+    op.add_column("tickets", sa.Column("customer_responses", sa.Integer(), nullable=True, server_default="0"))
 
-    op.add_column('tickets',
-        sa.Column('agent_responses', sa.Integer(), nullable=True, server_default='0'))
+    op.add_column("tickets", sa.Column("agent_responses", sa.Integer(), nullable=True, server_default="0"))
 
     # Compute metrics in batches
     connection = op.get_bind()
@@ -1878,19 +1769,19 @@ def upgrade() -> None:
         time.sleep(0.1)
 
     # Make columns non-nullable
-    op.alter_column('tickets', 'total_comments', nullable=False)
-    op.alter_column('tickets', 'customer_responses', nullable=False)
-    op.alter_column('tickets', 'agent_responses', nullable=False)
+    op.alter_column("tickets", "total_comments", nullable=False)
+    op.alter_column("tickets", "customer_responses", nullable=False)
+    op.alter_column("tickets", "agent_responses", nullable=False)
 
     # Create indexes for metrics
-    op.create_index('ix_tickets_total_comments', 'tickets', ['total_comments'])
+    op.create_index("ix_tickets_total_comments", "tickets", ["total_comments"])
 
 
 def downgrade() -> None:
-    op.drop_index('ix_tickets_total_comments', 'tickets')
-    op.drop_column('tickets', 'agent_responses')
-    op.drop_column('tickets', 'customer_responses')
-    op.drop_column('tickets', 'total_comments')
+    op.drop_index("ix_tickets_total_comments", "tickets")
+    op.drop_column("tickets", "agent_responses")
+    op.drop_column("tickets", "customer_responses")
+    op.drop_column("tickets", "total_comments")
 ```
 
 ---
@@ -1918,8 +1809,8 @@ from alembic import op
 import sqlalchemy as sa
 from sqlalchemy.dialects import postgresql
 
-revision = '017_categories'
-down_revision = '016_metrics'
+revision = "017_categories"
+down_revision = "016_metrics"
 branch_labels = None
 depends_on = None
 
@@ -1927,20 +1818,19 @@ depends_on = None
 def upgrade() -> None:
     # Create category enum type
     category_enum = postgresql.ENUM(
-        'billing',
-        'technical',
-        'feature_request',
-        'bug_report',
-        'general_inquiry',
-        'account_management',
-        name='ticket_category_enum',
-        create_type=True
+        "billing",
+        "technical",
+        "feature_request",
+        "bug_report",
+        "general_inquiry",
+        "account_management",
+        name="ticket_category_enum",
+        create_type=True,
     )
     category_enum.create(op.get_bind())
 
     # Add category column
-    op.add_column('tickets',
-        sa.Column('category', category_enum, nullable=True))
+    op.add_column("tickets", sa.Column("category", category_enum, nullable=True))
 
     # Set default category based on existing data
     op.execute("""
@@ -1950,31 +1840,25 @@ def upgrade() -> None:
     """)
 
     # Make category required
-    op.alter_column('tickets', 'category', nullable=False)
+    op.alter_column("tickets", "category", nullable=False)
 
     # Create subcategory table
     op.create_table(
-        'ticket_categories',
-        sa.Column('id', sa.Integer(), primary_key=True),
-        sa.Column('category', category_enum, nullable=False),
-        sa.Column('subcategory', sa.String(100), nullable=False),
-        sa.Column('description', sa.Text(), nullable=True),
-        sa.Column('sla_hours', sa.Integer(), nullable=False),
-        sa.Column('is_active', sa.Boolean(), nullable=False, server_default='true'),
-        sa.UniqueConstraint('category', 'subcategory', name='uq_category_subcategory')
+        "ticket_categories",
+        sa.Column("id", sa.Integer(), primary_key=True),
+        sa.Column("category", category_enum, nullable=False),
+        sa.Column("subcategory", sa.String(100), nullable=False),
+        sa.Column("description", sa.Text(), nullable=True),
+        sa.Column("sla_hours", sa.Integer(), nullable=False),
+        sa.Column("is_active", sa.Boolean(), nullable=False, server_default="true"),
+        sa.UniqueConstraint("category", "subcategory", name="uq_category_subcategory"),
     )
 
     # Add subcategory to tickets
-    op.add_column('tickets',
-        sa.Column('subcategory_id', sa.Integer(), nullable=True))
+    op.add_column("tickets", sa.Column("subcategory_id", sa.Integer(), nullable=True))
 
     op.create_foreign_key(
-        'fk_tickets_subcategory',
-        'tickets',
-        'ticket_categories',
-        ['subcategory_id'],
-        ['id'],
-        ondelete='SET NULL'
+        "fk_tickets_subcategory", "tickets", "ticket_categories", ["subcategory_id"], ["id"], ondelete="SET NULL"
     )
 
     # Insert default subcategories
@@ -1997,27 +1881,27 @@ def upgrade() -> None:
     """)
 
     # Create indexes
-    op.create_index('ix_tickets_category', 'tickets', ['category'])
-    op.create_index('ix_tickets_subcategory_id', 'tickets', ['subcategory_id'])
+    op.create_index("ix_tickets_category", "tickets", ["category"])
+    op.create_index("ix_tickets_subcategory_id", "tickets", ["subcategory_id"])
 
 
 def downgrade() -> None:
     # Drop indexes
-    op.drop_index('ix_tickets_subcategory_id', 'tickets')
-    op.drop_index('ix_tickets_category', 'tickets')
+    op.drop_index("ix_tickets_subcategory_id", "tickets")
+    op.drop_index("ix_tickets_category", "tickets")
 
     # Drop foreign key and column
-    op.drop_constraint('fk_tickets_subcategory', 'tickets', type_='foreignkey')
-    op.drop_column('tickets', 'subcategory_id')
+    op.drop_constraint("fk_tickets_subcategory", "tickets", type_="foreignkey")
+    op.drop_column("tickets", "subcategory_id")
 
     # Drop subcategory table
-    op.drop_table('ticket_categories')
+    op.drop_table("ticket_categories")
 
     # Drop category column
-    op.drop_column('tickets', 'category')
+    op.drop_column("tickets", "category")
 
     # Drop enum type
-    category_enum = postgresql.ENUM(name='ticket_category_enum')
+    category_enum = postgresql.ENUM(name="ticket_category_enum")
     category_enum.drop(op.get_bind())
 ```
 
@@ -2046,8 +1930,8 @@ from alembic import op
 import sqlalchemy as sa
 from sqlalchemy.sql import table, column
 
-revision = '018_contacts'
-down_revision = '017_categories'
+revision = "018_contacts"
+down_revision = "017_categories"
 branch_labels = None
 depends_on = None
 
@@ -2055,66 +1939,68 @@ depends_on = None
 def upgrade() -> None:
     # Create new customer_contacts table
     op.create_table(
-        'customer_contacts',
-        sa.Column('id', sa.Integer(), primary_key=True),
-        sa.Column('customer_id', sa.Integer(), nullable=False),
-        sa.Column('contact_type', sa.String(50), nullable=False),
-        sa.Column('contact_value', sa.String(255), nullable=False),
-        sa.Column('is_primary', sa.Boolean(), nullable=False, server_default='false'),
-        sa.Column('is_verified', sa.Boolean(), nullable=False, server_default='false'),
-        sa.Column('created_at', sa.DateTime(), nullable=False, server_default=sa.text('NOW()')),
-        sa.ForeignKeyConstraint(['customer_id'], ['customers.id'], ondelete='CASCADE'),
-        sa.CheckConstraint(
-            "contact_type IN ('email', 'phone', 'mobile')",
-            name='ck_contacts_type'
-        )
+        "customer_contacts",
+        sa.Column("id", sa.Integer(), primary_key=True),
+        sa.Column("customer_id", sa.Integer(), nullable=False),
+        sa.Column("contact_type", sa.String(50), nullable=False),
+        sa.Column("contact_value", sa.String(255), nullable=False),
+        sa.Column("is_primary", sa.Boolean(), nullable=False, server_default="false"),
+        sa.Column("is_verified", sa.Boolean(), nullable=False, server_default="false"),
+        sa.Column("created_at", sa.DateTime(), nullable=False, server_default=sa.text("NOW()")),
+        sa.ForeignKeyConstraint(["customer_id"], ["customers.id"], ondelete="CASCADE"),
+        sa.CheckConstraint("contact_type IN ('email', 'phone', 'mobile')", name="ck_contacts_type"),
     )
 
-    op.create_index('ix_contacts_customer_id', 'customer_contacts', ['customer_id'])
-    op.create_index('ix_contacts_type', 'customer_contacts', ['contact_type'])
-    op.create_index('ix_contacts_primary', 'customer_contacts', ['customer_id', 'is_primary'])
+    op.create_index("ix_contacts_customer_id", "customer_contacts", ["customer_id"])
+    op.create_index("ix_contacts_type", "customer_contacts", ["contact_type"])
+    op.create_index("ix_contacts_primary", "customer_contacts", ["customer_id", "is_primary"])
 
     # Migrate existing data from customers table
     connection = op.get_bind()
 
     # Migrate email addresses
-    connection.execute(sa.text("""
+    connection.execute(
+        sa.text("""
         INSERT INTO customer_contacts (customer_id, contact_type, contact_value, is_primary, is_verified)
         SELECT id, 'email', email, true, true
         FROM customers
         WHERE email IS NOT NULL AND email != ''
-    """))
+    """)
+    )
 
     # Migrate phone numbers
-    connection.execute(sa.text("""
+    connection.execute(
+        sa.text("""
         INSERT INTO customer_contacts (customer_id, contact_type, contact_value, is_primary)
         SELECT id, 'phone', phone, false
         FROM customers
         WHERE phone IS NOT NULL AND phone != ''
-    """))
+    """)
+    )
 
     # Add primary_contact_id to customers table
-    op.add_column('customers',
-        sa.Column('primary_contact_id', sa.Integer(), nullable=True))
+    op.add_column("customers", sa.Column("primary_contact_id", sa.Integer(), nullable=True))
 
     # Set primary_contact_id to the email contact for each customer
-    connection.execute(sa.text("""
+    connection.execute(
+        sa.text("""
         UPDATE customers c
         SET primary_contact_id = cc.id
         FROM customer_contacts cc
         WHERE cc.customer_id = c.id
         AND cc.contact_type = 'email'
         AND cc.is_primary = true
-    """))
+    """)
+    )
 
     # Create foreign key
     op.create_foreign_key(
-        'fk_customers_primary_contact',
-        'customers',
-        'customer_contacts',
-        ['primary_contact_id'],
-        ['id'],
-        ondelete='SET NULL'
+        "fk_customers_primary_contact",
+        "customers",
+        "customer_contacts",
+        ["primary_contact_id"],
+        ["id"],
+        ondelete="SET NULL",
     )
 
     # Now we can drop the old columns (optional - keep for backwards compatibility)
@@ -2124,10 +2010,10 @@ def upgrade() -> None:
 
 def downgrade() -> None:
     # Drop foreign key
-    op.drop_constraint('fk_customers_primary_contact', 'customers', type_='foreignkey')
+    op.drop_constraint("fk_customers_primary_contact", "customers", type_="foreignkey")
 
     # Drop primary_contact_id column
-    op.drop_column('customers', 'primary_contact_id')
+    op.drop_column("customers", "primary_contact_id")
 
     # Restore phone data from contacts table (if we dropped it)
     # connection = op.get_bind()
@@ -2141,7 +2027,7 @@ def downgrade() -> None:
     # """))
 
     # Drop contacts table
-    op.drop_table('customer_contacts')
+    op.drop_table("customer_contacts")
 ```
 
 ---

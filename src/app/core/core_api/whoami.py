@@ -1,9 +1,8 @@
 import logging
 
-from fastapi import APIRouter
-
 from app.core.core_api.schemas import WhoAmIResponse
 from app.core.core_auth import CurrentUser
+from fastapi import APIRouter
 
 logger = logging.getLogger("app_logger")
 
