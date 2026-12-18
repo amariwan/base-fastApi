@@ -12,7 +12,7 @@ depend on core modules; core modules must not import feature services.
 | `core_api` | Core HTTP routes, schemas, and pure diagnostic formatting | FastAPI routes stay thin |
 | `core_auth` | JWT identity, role authorization, and ACL checks | Auth dependencies expose normalized claims |
 | `core_ai` | Optional AI providers, inference, retrieval, agents, MCP, and evaluations | Lazy, internal, policy-controlled; no public router |
-| `core_cache` | Small in-process TTL cache | No backend abstraction without a second real backend |
+| `core_cache` | Async JSON cache; in-memory by default, Redis optional | Lazy backend selection |
 | `core_channels` | Optional in-process or Redis Pub/Sub for WebSockets | No channel connection until explicitly enabled and requested |
 | `core_db` | SQLAlchemy base, URLs, sessions, and migration coordination | Session/engine ownership is explicit |
 | `core_email` | Direct SMTP/console delivery plus optional Celery enqueueing | Queue failures fall back to direct delivery |
@@ -37,12 +37,9 @@ contracts / value objects
 
 `core_api.health_diagnostics` illustrates the same rule for HTTP diagnostics:
 it formats typed results and startup states but does not register routes or run
-probes. `core_storage` illustrates the infrastructure boundary. `protocols.py` owns the provider-
-independent contract, `paths.py` owns logical path validation, and
-`filesystem.py`, `s3.py`, and `google_cloud_storage.py` implement the contract.
-Provider SDK types must not leak into service/application code. `base.py` is a
-small compatibility module for legacy imports; new code should import from
-`protocols` or `paths` directly.
+probes. `core_storage` illustrates the infrastructure boundary. `base.py` owns the provider-
+independent contract and logical path validation, while `filesystem.py` and
+`s3.py` implement the contract. Provider SDK types must not leak into service/application code.
 
 ## Configuration and lifecycle
 
@@ -91,7 +88,7 @@ covered by tests.
 
 1. Implement `StorageClient` in a provider module.
 2. Normalize logical paths before constructing provider keys.
-3. Use `KeyNamespace` for provider prefixes.
+3. Use the configured `S3_PREFIX` for provider prefixes.
 4. Translate provider-specific not-found and operation failures into
    `StorageError` subclasses.
 5. Add provider tests for upload, download, existence, deletion, listing,

@@ -1,160 +1,96 @@
-# Development Setup (Backend)
+# Development Setup
 
-Diese Anleitung beschreibt das lokale Setup fuer den Backend-Service unter `backend/`.
+This page summarizes local setup. The maintained, step-by-step version is the [Quickstart](../guides/quickstart.md); configuration details live in [Configuration](../guides/configuration.md).
 
-## Voraussetzungen
-- Linux, macOS oder Windows mit WSL2 (empfohlen).
-- Python `3.13.x` (laut `pyproject.toml`).
-- `uv` als Paket-/Umgebungsmanager.
-- Optional `just` als Task-Runner.
+## Requirements
 
-## 1) Projektordner
+- Python 3.12+ (`requires-python` in `pyproject.toml`; tooling targets 3.13)
+- [`uv`](https://docs.astral.sh/uv/)
+- Optional: [`just`](https://just.systems/) task runner
 
-```bash
-cd /workspace/backend
-```
+## Setup
 
-## 2) Tooling installieren
-
-### uv
-
-```bash
-curl -LsSf https://astral.sh/uv/install.sh | sh
-```
-
-### just (optional, aber empfohlen)
-
-```bash
-sudo apt update
-sudo apt install -y just
-```
-
-## 3) Dependencies installieren
+Run commands from the repository root (not a `backend/` subdirectory):
 
 ```bash
 uv sync --group dev
 ```
 
-## 4) Lokale Konfiguration
+Optional backends install on demand:
 
-`.env` aus Vorlage erzeugen:
+```bash
+uv sync --extra redis
+uv sync --extra celery
+```
+
+## Configuration
+
+No `.env` is required to start: database, AI, and channels are disabled by default. Storage defaults to the S3 backend, so set the filesystem backend for a fully green local readiness check. To start from the commented template:
 
 ```bash
 cp .env.example .env
 ```
 
-Wichtige Variablen fuer lokale Entwicklung:
-
-| Variable | Zweck | Empfehlung lokal |
-|---|---|---|
-| `APP_ENV` | Laufzeitmodus | `local` |
-| `API_PREFIX` | API-Prefix | `/api` |
-| `LOG_LEVEL` | Log-Level | `INFO` oder `DEBUG` |
-| `CORS_ALLOWED_ORIGINS` | CORS-Freigaben | z. B. `http://127.0.0.1:5173,http://127.0.0.1:5500` |
-| `DB_ENABLED` | Optionaler DB-Stack | `false` (Default) |
-| `STORAGE_BACKEND` | Storage-Adapter (`filesystem`/`s3`) | `filesystem` |
-| `FILESYSTEM_ROOT` | Root fuer Filesystem-Storage | `/workspace/backend/data` lokal |
-| `STORAGE_BUCKET` | Bucket fuer `STORAGE_BACKEND=s3` | z. B. `your-bucket` |
-| `STORAGE_PREFIX` | Prefix im Bucket | z. B. `documents` |
-| `S3_ENDPOINT` | S3 Endpoint (MinIO) | z. B. `http://127.0.0.1:9000` |
-| `S3_REGION` | Region fuer S3 Client | z. B. `eu-central-1` |
-
-Hinweis:
-- Build/View laufen ohne externen Upstream und nutzen den konfigurierten Storage-Adapter.
-- `DB_ENABLED=false` benoetigt keine lokale PostgreSQL-Instanz.
-
-## 5) Service starten
-
-### Mit FastAPI Dev Server (just)
+Review it before starting. `.env.example` contains placeholders and differs from code defaults in several values (for example `API_PREFIX=/api/v1` and `STORAGE_BACKEND=s3`). For local storage without S3, set:
 
 ```bash
-just dev
+STORAGE_BACKEND=filesystem
+FILESYSTEM_ROOT=./data
 ```
 
-### Mit Uvicorn (just)
+## Run
 
 ```bash
-just dev-uvicorn
+just dev            # fastapi dev src/app/asgi.py --port 5000
+just dev-uvicorn    # uvicorn with reload in development
 ```
 
-Direkt ohne `just`:
+Without `just`:
 
 ```bash
-uv run -m fastapi dev app/asgi.py --port 5000
+uv run -m fastapi dev src/app/asgi.py --port 5000
 ```
 
-## 6) Smoke Tests
+## Smoke tests
+
+Health routes exist at the root **and** under the API prefix:
 
 ```bash
-curl -sS http://127.0.0.1:5000/api/health
+curl -sS http://127.0.0.1:5000/health
+curl -sS http://127.0.0.1:5000/health/live
+curl -sS http://127.0.0.1:5000/api/docs   # OpenAPI UI with the default /api prefix
 ```
 
-Erwartete Antwort:
+A `404` on `/health` usually means the server is not running or a different port/host is in use. With the default settings, `/health` is valid.
 
-```json
-{"status":"ok"}
-```
-
-Optional:
+## Tests and quality gates
 
 ```bash
-curl -sS http://127.0.0.1:5000/api/config/
-curl -sS http://127.0.0.1:5000/api/config/validate
-```
-
-## 7) Tests und Quality Gates
-
-```bash
-just test
 just test-unit
+just test-integration
 just test-e2e
 just lint
 just mypy
-```
-
-Mit Coverage:
-
-```bash
+just pyright
 just test-cov
+just check
 ```
 
-Hinweise zur Teststrategie:
-- Unit-Tests liegen co-located neben dem Code (z. B. `service.py` -> `service_test.py`).
-- E2E-Tests liegen unter `tests/e2e/`.
-- Marker werden automatisch per Pfad zugewiesen (`unit`, `integration`, `e2e`).
-- `just test-cov` misst kombinierte Coverage aus Unit + E2E und erzwingt `--cov-fail-under=75`.
+Markers (`unit`, `integration`, `e2e`) are assigned by `tests/conftest.py` for tests under `tests/`. Unit-style tests are also co-located with the code as `*_test.py`; target them explicitly with `just test src/app`.
 
-## 8) Frontend-Integration lokal (optional)
+## Common problems
 
-Frontend separat starten:
+| Problem | Fix |
+| --- | --- |
+| Import errors | Run `uv sync --group dev` from the repository root |
+| Docs at an unexpected URL | Check `API_PREFIX` in `.env` |
+| Storage probe failure | `STORAGE_BACKEND=s3` without S3 configuration; use `filesystem` locally |
+| Database errors | Either configure a reachable database or leave `DB_ENABLED=false` |
+| CORS errors in a browser | Set `CORS_ALLOWED_ORIGINS` to the frontend origin |
 
-```bash
-just dev-frontend
-```
+## Related documentation
 
-Backend + Frontend zusammen:
-
-```bash
-just dev-with-frontend
-```
-
-Wichtig:
-- Die App-Konfiguration liest `CORS_ALLOWED_ORIGINS`.
-- Falls Browser-CORS-Fehler auftreten, `CORS_ALLOWED_ORIGINS` explizit in `.env` setzen.
-
-## 9) Profiling (optional)
-
-Profiling aktivieren:
-
-```bash
-PROFILING_ENABLED=true
-```
-
-Details siehe `../Middleware/Profiler.md`.
-
-## 10) Bekannte Stolperfallen
-
-- `404` auf `/health`: Der Health-Endpoint liegt unter `/api/health`.
-- `503` auf DOCX->PDF Konvertierung: lokales `soffice` (LibreOffice) fehlt.
-- CORS-Fehler im Browser: `CORS_ALLOWED_ORIGINS` nicht passend gesetzt.
-- Falscher Startordner: Befehle immer aus `backend/` ausfuehren.
+- [Quickstart](../guides/quickstart.md)
+- [Configuration](../guides/configuration.md)
+- [Deployment](../guides/deployment.md)
+- [Profiling middleware](../Middleware/Profiler.md)
