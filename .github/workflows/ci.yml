@@ -30,9 +30,9 @@ jobs:
       image: ghcr.io/astral-sh/uv:alpine
     steps:
       - uses: actions/checkout@v4
-      - name: Install just
+      - name: Install tooling
         run: |
-          apk add --no-cache bash curl ca-certificates
+          apk add --no-cache bash curl ca-certificates nodejs npm
           update-ca-certificates
           curl -sSf https://just.systems/install.sh | bash -s -- --to /usr/local/bin
       - name: Install dependencies

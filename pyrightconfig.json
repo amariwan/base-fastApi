@@ -20,5 +20,7 @@
             ]
         }
     ],
-    "reportMissingTypeStubs": false
+    "reportMissingTypeStubs": false,
+    "venvPath": ".",
+    "venv": ".venv"
 }

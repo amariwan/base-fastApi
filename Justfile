@@ -116,7 +116,7 @@ fix:
     just fmt
 
 pyright:
-    uv run --with pyright pyright src tests
+    npx --yes pyright src tests
 
 check: lint pyright test-all
 fix-all: fix fmt
