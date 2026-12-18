@@ -103,7 +103,7 @@ flowchart LR
     INFRA --> EXT_DB
     INFRA --> EXT_S3
     CORE --> EXT_REDIS
-    INFRA --> EXT_AI
+    INFRA -->|via Core AI| EXT_AI
 ```
 
 Solid arrows show runtime request flow; dotted arrows show dependency inversion. Business code depends on its own ports, never on concrete infrastructure. Core provides reusable technical capabilities to adapters and API layers, and never imports a feature service.
