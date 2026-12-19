@@ -6,10 +6,10 @@
   "python.analysis.typeCheckingMode": "off",
   "python.analysis.autoImportCompletions": true,
   "python.analysis.extraPaths": [
-    "${workspaceFolder}/app"
+    "${workspaceFolder}/src"
   ],
   "python.autoComplete.extraPaths": [
-    "${workspaceFolder}/app"
+    "${workspaceFolder}/src"
   ],
   // ── Ruff ────────────────────────────────────────────────────────────────────
   "[python]": {
@@ -23,7 +23,6 @@
       "source.organizeImports.ruff": "explicit"
     }
   },
-  "ruff.configuration": "${workspaceFolder}/ruff.toml",
   "ruff.cwd": "${workspaceFolder}",
   "ruff.importStrategy": "fromEnvironment",
   // ── Testing ─────────────────────────────────────────────────────────────────
@@ -31,7 +30,6 @@
   "python.testing.unittestEnabled": false,
   "python.testing.cwd": "${workspaceFolder}",
   "python.testing.pytestArgs": [
-    "app",
     "-ra",
     "--strict-markers"
   ],
@@ -40,17 +38,17 @@
   "coverage-gutters.showLineCounts": true,
   // ── Env ─────────────────────────────────────────────────────────────────────
   "terminal.integrated.env.linux": {
-    "PYTHONPATH": "${workspaceFolder}/app",
+    "PYTHONPATH": "${workspaceFolder}/src",
     "PYTHONDONTWRITEBYTECODE": "1",
     "PYTHONUNBUFFERED": "1"
   },
   "terminal.integrated.env.osx": {
-    "PYTHONPATH": "${workspaceFolder}/app",
+    "PYTHONPATH": "${workspaceFolder}/src",
     "PYTHONDONTWRITEBYTECODE": "1",
     "PYTHONUNBUFFERED": "1"
   },
   "terminal.integrated.env.windows": {
-    "PYTHONPATH": "${workspaceFolder}\\app",
+    "PYTHONPATH": "${workspaceFolder}\\src",
     "PYTHONDONTWRITEBYTECODE": "1"
   },
   // ── Files ───────────────────────────────────────────────────────────────────

@@ -12,36 +12,15 @@ when you want to enable these servers:
 {
   "$schema": "https://opencode.ai/config.json",
   "mcp": {
-    "github": {
-      "type": "local",
-      "command": ["npx", "-y", "@modelcontextprotocol/server-github"],
-      "environment": { "GITHUB_PERSONAL_ACCESS_TOKEN": "{env:GITHUB_TOKEN}" },
-      "enabled": true
-    },
-    "filesystem": {
-      "type": "local",
-      "command": ["npx", "-y", "@modelcontextprotocol/server-filesystem", "."],
-      "enabled": true
-    },
     "git": {
       "type": "local",
-      "command": ["npx", "-y", "@modelcontextprotocol/server-git", "."],
+      "command": ["uvx", "mcp-server-git", "--repository", "."],
       "enabled": true
-    },
-    "postgres": {
-      "type": "local",
-      "command": ["npx", "-y", "@modelcontextprotocol/server-postgres", "{env:DATABASE_URL}"],
-      "enabled": false
     },
     "redis": {
       "type": "local",
       "command": ["uvx", "mcp-redis"],
       "environment": { "REDIS_URL": "{env:REDIS_URL}" },
-      "enabled": false
-    },
-    "docker": {
-      "type": "local",
-      "command": ["npx", "-y", "mcp-server-docker"],
       "enabled": false
     }
   }
@@ -52,17 +31,13 @@ when you want to enable these servers:
 
 | Server | Purpose | Requirements |
 | --- | --- | --- |
-| `github` | Repository, issues, PRs, CI runs | `GITHUB_TOKEN` with `repo` scope |
-| `filesystem` | Read/write files in the repo | none |
 | `git` | Local git history, branches, diffs | none |
 
 ## Disabled by default (enable when the local service is available)
 
 | Server | Purpose | Enable when | Requirements |
 | --- | --- | --- | --- |
-| `postgres` | Inspect the application DB (schema, queries) | local Postgres running | `DATABASE_URL` |
 | `redis` | Inspect Redis (cache/channels) | local Redis running | `REDIS_URL` |
-| `docker` | Manage local containers | Docker daemon running | none |
 
 ## Already available via the global user config
 
@@ -74,14 +49,11 @@ when you want to enable these servers:
 
 - `grafana` / `sentry` — observability and error tracking.
 - `gitlab` — drive GitLab pipelines/MRs (CI runs on GitLab).
-- `docker` (official Docker MCP) — alternative to `mcp-server-docker`.
+- `docker` (official Docker MCP) — manage local containers when needed.
 
 ## Authentication and safety
 
-- GitHub: create a PAT at https://github.com/settings/tokens and export
-  `GITHUB_TOKEN`.
-- Postgres/Redis: point env vars at your local dev instance only. Never at
-  production.
+- Redis: point env vars at your local dev instance only. Never at production.
 - Read-only by default where possible; destructive DB actions require human
   execution and two-step verification (see `AGENTS.md`).
 - Do not commit real tokens or production connection strings.

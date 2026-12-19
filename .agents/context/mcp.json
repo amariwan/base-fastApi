@@ -1,11 +1,11 @@
 {
   "mcp": {
-    "filesystem": {
+    "git": {
       "type": "local",
       "command": [
-        "npx",
-        "-y",
-        "@modelcontextprotocol/server-filesystem",
+        "uvx",
+        "mcp-server-git",
+        "--repository",
         "."
       ],
       "enabled": true

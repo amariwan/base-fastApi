@@ -7,22 +7,17 @@ set export := true
 # ----------------------------------------------------------------------
 APP_MODULE            := "src/app/asgi:app"
 APP_FILE              := "src/app/asgi.py"
-STATIC_DIR            := "static"
 MIGRATION_DIR         := "alembic"
 ALEMBIC_INI           := "alembic.ini"
 
 HOST                  := env("HOST", "0.0.0.0")
 PORT                  := env("PORT", "5000")
-FRONTEND_HOST         := env("FRONTEND_HOST", "127.0.0.1")
-FRONTEND_PORT         := env("FRONTEND_PORT", "5173")
 WORKERS               := env("WORKERS", "2")
 TIMEOUT               := env("TIMEOUT", "60")
 ENV                   := env("ENV", "development")
 UV_LINK_MODE          := env("UV_LINK_MODE", "copy")
 
 BACKEND_URL           := "http://127.0.0.1:" + PORT
-FRONTEND_URL          := "http://" + FRONTEND_HOST + ":" + FRONTEND_PORT
-DEV_CORS_ORIGINS      := "http://127.0.0.1:5500," + FRONTEND_URL
 
 RELOAD                := if ENV == "development" { "--reload" } else { "" }
 
@@ -33,7 +28,6 @@ COV                   := "--cov=app --cov-report=term-missing --cov-report=xml -
 FASTAPI_DEV           := "uv run -m fastapi dev " + APP_FILE + " --port " + PORT
 UVICORN_DEV           := "uv run uvicorn " + APP_MODULE + " --host " + HOST + " --port " + PORT + " " + RELOAD
 GUNICORN_PROD         := "uv run gunicorn " + APP_MODULE + " -k uvicorn.workers.UvicornWorker --bind " + HOST + ":" + PORT
-FRONTEND_DEV          := "cd " + STATIC_DIR + " && npx live-server --port=" + FRONTEND_PORT + " --host=" + FRONTEND_HOST + " --no-browser"
 
 # ----------------------------------------------------------------------
 # Default
@@ -51,29 +45,18 @@ dev:
 dev-uvicorn:
     {{UVICORN_DEV}}
 
-dev-frontend:
-    {{FRONTEND_DEV}}
-
-dev-with-frontend:
-    @echo "Starting backend ({{BACKEND_URL}}) + frontend ({{FRONTEND_URL}})"
-    sh -lc 'DEMO_CORS_ORIGINS="{{DEV_CORS_ORIGINS}}" {{FASTAPI_DEV}} & backend_pid=$!; {{FRONTEND_DEV}}; kill $backend_pid || true'
-
-dev-with-frontend-uvicorn:
-    @echo "Starting backend ({{BACKEND_URL}}) + frontend ({{FRONTEND_URL}})"
-    sh -lc 'DEMO_CORS_ORIGINS="{{DEV_CORS_ORIGINS}}" {{UVICORN_DEV}} & backend_pid=$!; {{FRONTEND_DEV}}; kill $backend_pid || true'
-
 prod:
     {{GUNICORN_PROD}}
 
 clean:
     rm -rf .venv .tox .cache .pytest_cache .ruff_cache \
            .coverage coverage.xml dist build *.egg-info pip-wheel-metadata \
-           wheelhouse htmlcov node_modules tmp logs __pypackages__
+           wheelhouse htmlcov tmp logs __pypackages__
     find . -type d -name "__pycache__" -exec rm -rf {} +
     find . -type f \( -name "*.pyc" -o -name "*.pyo" \) -delete
 
 fake_token:
-    uv run app/utils/development_helpers/create_fake_token.py
+    uv run python src/app/utils/development_helpers/create_fake_token.py
 
 # ----------------------------------------------------------------------
 # Tests
@@ -84,7 +67,7 @@ test *args="":
 test-unit:        (test "-m unit")
 test-integration: (test "-m integration")
 test-e2e:         (test "-m e2e")
-test-all:         test-unit test-integration test-e2e
+test-all:         test
 
 test-cov:
     {{UV}} {{PYTEST}} -m "unit or e2e" {{COV}}
@@ -109,10 +92,10 @@ agents-fix-frontmatter:
     uv run python .agents/tools/migrate_agents_frontmatter.py
 
 fmt:
-    uvx ruff format .
+    uv run ruff format .
 
 fix:
-    uvx ruff check --fix .
+    uv run ruff check --fix .
     just fmt
 
 ty:
@@ -125,7 +108,7 @@ update:
     uv sync --upgrade --all-extras
 
 audit:
-    {{UV}} pip-audit
+    uv run --with pip-audit pip-audit
 
 # ----------------------------------------------------------------------
 # Health

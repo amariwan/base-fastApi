@@ -18,6 +18,8 @@ htmlcov/
 .tox/
 .coverage
 .coverage.*
+coverage.xml
+report.xml
 .pytest_cache/
 .hypothesis/
 

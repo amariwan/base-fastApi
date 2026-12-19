@@ -1,9 +1,10 @@
 {
   "mcpServers": {
-    "filesystem": {
-      "command": "npx",
+    "git": {
+      "command": "uvx",
       "args": [
-        "@mcp/server-filesystem",
+        "mcp-server-git",
+        "--repository",
         "."
       ]
     },

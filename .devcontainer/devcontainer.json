@@ -16,12 +16,12 @@
 			"onAutoForward": "notify"
 		}
 	},
-	"postCreateCommand": "uv sync",
+	"postCreateCommand": "uv sync --frozen --group dev",
 	"customizations": {
 		"vscode": {
 			"extensions": [
 				"ms-python.python",
-				"ms-python.vscode-pylance",
+				"astral-sh.ty",
 				"ms-python.debugpy",
 				"charliermarsh.ruff",
 				"eamodio.gitlens",
@@ -32,12 +32,13 @@
 			"settings": {
 				"python.defaultInterpreterPath": "/home/developer/.venvs/service/bin/python",
 				"python.testing.pytestArgs": [
-					"tests"
+					"tests",
+					"src/app"
 				],
 				"python.testing.unittestEnabled": false,
 				"python.testing.pytestEnabled": true,
 				"terminal.integrated.defaultProfile.linux": "zsh",
-				"python.analysis.typeCheckingMode": "basic"
+				"python.analysis.typeCheckingMode": "off"
 			}
 		}
 	}

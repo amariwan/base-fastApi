@@ -18,7 +18,7 @@ jobs:
           update-ca-certificates
           curl -sSf https://just.systems/install.sh | bash -s -- --to /usr/local/bin
       - name: Install dependencies
-        run: uv sync --group dev
+        run: uv sync --frozen --group dev
       - name: Run tests
         run: just test -v
 
@@ -36,7 +36,7 @@ jobs:
           update-ca-certificates
           curl -sSf https://just.systems/install.sh | bash -s -- --to /usr/local/bin
       - name: Install dependencies
-        run: uv sync --group dev
+        run: uv sync --frozen --group dev
       - name: Run lint and type checks
         run: |
           uv run ruff check .
@@ -57,7 +57,7 @@ jobs:
           update-ca-certificates
           curl -sSf https://just.systems/install.sh | bash -s -- --to /usr/local/bin
       - name: Install dependencies
-        run: uv sync --group dev
+        run: uv sync --frozen --group dev
       - name: Run security audit
         run: |
           uv export --locked --format requirements-txt --no-hashes > req.txt

@@ -74,9 +74,11 @@ exclude = ["alembic/versions"]
 
 [tool.pytest.ini_options]
 addopts = "-ra -vv --strict-markers"
-testpaths = ["tests", "app"]
+testpaths = ["tests", "src/app"]
 python_files = ["test_*.py", "*_test.py"]
-pythonpath = [".", "app"]
+pythonpath = ["src"]
+asyncio_mode = "auto"
+asyncio_default_fixture_loop_scope = "function"
 markers = [
     "unit: Schnelle, isolierte Unit-Tests",
     "integration: Tests über mehrere Schichten",

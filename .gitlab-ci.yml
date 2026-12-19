@@ -29,7 +29,7 @@
   before_script:
     - curl -sSf https://just.systems/install.sh | bash -s -- --to /usr/local/bin
     - cd backend
-    - uv sync --group dev
+    - uv sync --frozen --group dev
     - export PYTHONPATH="${PYTHON_SRC_DIR}:${CI_PROJECT_DIR}/backend"
   cache:
     key:

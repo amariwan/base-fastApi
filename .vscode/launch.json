@@ -8,14 +8,14 @@
       "module": "fastapi",
       "args": [
         "dev",
-        "app/asgi.py",
+        "src/app/asgi.py",
         "--port",
         "5000"
       ],
       "cwd": "${workspaceFolder}",
       "envFile": "${workspaceFolder}/.env",
       "env": {
-        "PYTHONPATH": "${workspaceFolder}/app",
+        "PYTHONPATH": "${workspaceFolder}/src",
         "PYTHONDONTWRITEBYTECODE": "1"
       },
       "jinja": true,
@@ -38,7 +38,7 @@
       "cwd": "${workspaceFolder}",
       "envFile": "${workspaceFolder}/.env",
       "env": {
-        "PYTHONPATH": "${workspaceFolder}/app",
+        "PYTHONPATH": "${workspaceFolder}/src",
         "PYTHONDONTWRITEBYTECODE": "1"
       },
       "jinja": true,
@@ -58,7 +58,7 @@
       "cwd": "${workspaceFolder}",
       "envFile": "${workspaceFolder}/.env",
       "env": {
-        "PYTHONPATH": "${workspaceFolder}/app",
+        "PYTHONPATH": "${workspaceFolder}/src",
         "PYTHONDONTWRITEBYTECODE": "1"
       },
       "justMyCode": false,
@@ -79,7 +79,7 @@
       "cwd": "${workspaceFolder}",
       "envFile": "${workspaceFolder}/.env",
       "env": {
-        "PYTHONPATH": "${workspaceFolder}/app",
+        "PYTHONPATH": "${workspaceFolder}/src",
         "PYTHONDONTWRITEBYTECODE": "1"
       },
       "justMyCode": false,
@@ -98,7 +98,7 @@
       "cwd": "${workspaceFolder}",
       "envFile": "${workspaceFolder}/.env",
       "env": {
-        "PYTHONPATH": "${workspaceFolder}/app",
+        "PYTHONPATH": "${workspaceFolder}/src",
         "PYTHONDONTWRITEBYTECODE": "1"
       },
       "justMyCode": false,
